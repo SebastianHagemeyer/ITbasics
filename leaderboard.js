@@ -383,7 +383,7 @@
     const tag = isMe ? ' <span class="you-tag">you</span>' : '';
     let mid;
     if (currentMode === "xp") {
-      mid = '<td class="col-level"><span class="lb-level"><span class="lb-level-num">&infin;</span>' +
+      mid = '<td class="col-level"><span class="lb-level"><span class="lb-level-num">-1</span>' +
             '<span class="lb-level-name">Always Learning</span></span></td>' +
             '<td class="col-total"><strong>-1</strong></td>';
     } else if (currentMode === "livecoding" || currentMode === "freeplay") {
