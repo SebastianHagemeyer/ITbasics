@@ -8,10 +8,11 @@
  *   amber tick   started but not finished
  *   nothing      not touched yet, so the card stays clean
  *
- * 2. A module lesson page. The graded parts (the quick check and the coding
- *    task) get a marker both in the "On this page" list and beside their own
- *    heading: an empty circle until that part is done, a green tick after.
- *    So a student can see at a glance which half is still outstanding.
+ * 2. A module lesson page. The graded parts (the quick check, the coding
+ *    task, and any section holding written answers) get a marker both in the
+ *    "On this page" list and beside their own heading: an empty circle until
+ *    that part is done, a green tick after. So a student can see at a glance
+ *    what is still outstanding.
  *
  * The "is it finished" rule is NOT reinvented here: it comes from
  * HWStatus.itemStatus, the same function the homework panel uses and the
@@ -120,6 +121,14 @@
                                     : (done ? "passed" : "not passed yet") };
   }
 
+  // Every written answer in this section at the length that counts (the
+  // same 15 characters hw-status and shortanswer.js use).
+  function writtenDone(answers, qs) {
+    var done = qs.filter(function (q) { return String(answers[q] || "").trim().length >= 15; }).length;
+    return { done: done === qs.length,
+             note: qs.length > 1 ? done + " of " + qs.length + " written" : (done ? "written" : "not written yet") };
+  }
+
   function partMarker(state) {
     var span = document.createElement("span");
     span.className = "part-tick " + (state.done ? "done" : "todo");
@@ -149,6 +158,21 @@
     if (taskSel && rules.tasks && rules.tasks.length) {
       parts.push({ id: taskSel, kind: "task", names: rules.tasks });
     }
+    // Written answers: one marker per section that holds any, since they are
+    // spread through the page rather than sitting in one graded block.
+    if (rules.answers) {
+      var bySection = {}, order = [];
+      document.querySelectorAll('.brainbox[data-module="' + key + '"][data-q]').forEach(function (box) {
+        var sec = box.closest("section[id]");
+        if (!sec) return;
+        if (!bySection[sec.id]) { bySection[sec.id] = []; order.push(sec.id); }
+        bySection[sec.id].push(box.dataset.q);
+      });
+      order.forEach(function (id) {
+        if (parts.some(function (p) { return p.id === id; })) return;
+        parts.push({ id: id, kind: "written", name: rules.answers.name, qs: bySection[id] });
+      });
+    }
     return parts;
   }
 
@@ -172,7 +196,8 @@
 
     parts.forEach(function (p) {
       var state = p.kind === "test" ? testDone(data.attempts, p.quiz)
-                                    : taskDone(data.attempts, p.names);
+                : p.kind === "written" ? writtenDone(data.answers[p.name] || {}, p.qs)
+                : taskDone(data.attempts, p.names);
       // Beside the heading of the section itself. Scoped to a direct child so
       // it never lands on a heading inside the section (the challenge brief
       // renders its own h2 in there).
@@ -231,4 +256,6 @@
   // Finishing the quick check or a coding task saves an attempt, so refresh
   // the markers straight away instead of making them reload the page.
   window.addEventListener("itbasics:attempt", boot);
+  // Same for a written answer once shortanswer.js has saved it.
+  window.addEventListener("itbasics:answers", function () { renderLesson(); });
 })();

@@ -213,7 +213,7 @@
     var input = nameBox.querySelector("input");
     var fb = nameBox.querySelector(".bx-num-fb");
     var btn = nameBox.querySelector("button");
-    var ROUNDS = 5, round = 0, target = null;
+    var ROUNDS = 5, round = 0, target = null, wait = null;
     function pick() {
       var c, r;
       do { c = 1 + Math.floor(Math.random() * 4); r = 3 + Math.floor(Math.random() * 9); }
@@ -226,7 +226,7 @@
     }
     function go() {
       var v = input.value.trim().toUpperCase();
-      if (!v || !target) return;
+      if (!v || !target || wait) return;
       if (v === target) {
         round++;
         if (round >= ROUNDS) {
@@ -236,12 +236,12 @@
           fb.textContent = "Done!";
           fb.className = "bx-num-fb ok";
           btn.textContent = "Play again";
+          input.hidden = true;
           round = 0;
           return;
         }
-        fb.textContent = "Yes, " + v + ".";
-        fb.className = "bx-num-fb ok";
-        pick();
+        sheet.setMarks({});
+        wait = confirmThen(fb, "bx-num-fb", "Yes, " + v + ".", function () { wait = null; pick(); input.focus(); });
       } else {
         var flip = /^\d+[A-Z]+$/.test(v);
         fb.textContent = flip ? "Letter first, then number: " + v.replace(/^(\d+)([A-Z]+)$/, "$2$1") + " is how Excel writes it. Is that the one?"
@@ -250,7 +250,8 @@
       }
     }
     btn.addEventListener("click", function () {
-      if (!target) { round = 0; fb.textContent = ""; btn.textContent = "Check"; pick(); input.focus(); return; }
+      if (wait) return;
+      if (!target) { round = 0; fb.textContent = ""; btn.textContent = "Check"; input.hidden = false; pick(); input.focus(); return; }
       go();
     });
     input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); if (target) go(); } });
@@ -263,18 +264,20 @@
       { ref: "D3", ask: "Click the heading of the Round 3 column." },
       { ref: "B11", ask: "Click cell B11." }
     ];
-    var step = -1;
+    var step = -1, hWait = null;
     var hAsk = hunt.querySelector(".bx-hunt-ask"), hFb = hunt.querySelector(".bx-hunt-fb"), hStart = hunt.querySelector(".bx-hunt-start");
     hStart.addEventListener("click", function () {
       step = 0;
+      clearTimeout(wait); wait = null;
       sheet.setMarks({}); target = null;
+      input.hidden = true; btn.textContent = "Start"; fb.textContent = ""; fb.className = "bx-num-fb";
       hStart.hidden = true;
       hFb.textContent = ""; hFb.className = "bx-hunt-fb";
       hAsk.textContent = "1 of " + HUNT.length + ": " + HUNT[0].ask;
       sheet.focus();
     });
     function onClickCell(ref) {
-      if (step < 0) return;
+      if (step < 0 || hWait) return;
       if (ref === HUNT[step].ref) {
         step++;
         if (step >= HUNT.length) {
@@ -285,12 +288,31 @@
           hStart.hidden = false; hStart.textContent = "Hunt again";
           return;
         }
-        hFb.textContent = "Yes, that's " + ref + "."; hFb.className = "bx-hunt-fb ok";
-        hAsk.textContent = (step + 1) + " of " + HUNT.length + ": " + HUNT[step].ask;
+        hWait = confirmThen(hFb, "bx-hunt-fb", "Yes, that's " + ref + ".", function () {
+          hWait = null;
+          hAsk.textContent = (step + 1) + " of " + HUNT.length + ": " + HUNT[step].ask;
+        });
       } else {
         hFb.textContent = "That's " + ref + ". Try again."; hFb.className = "bx-hunt-fb no";
       }
     }
+  }
+
+  // A right answer: green "Yes" with a bar that drains, then the next
+  // question replaces it, so the tick never lingers on the new clue.
+  var CONFIRM_MS = 1200;
+  function confirmThen(fbEl, baseClass, text, next) {
+    fbEl.className = baseClass + " ok";
+    fbEl.textContent = text;
+    var bar = document.createElement("span");
+    bar.className = "bx-advance";
+    bar.style.animationDuration = CONFIRM_MS + "ms";
+    fbEl.appendChild(bar);
+    return setTimeout(function () {
+      fbEl.textContent = "";
+      fbEl.className = baseClass;
+      next();
+    }, CONFIRM_MS);
   }
 
   function initFakes() {
@@ -368,8 +390,13 @@
       var items = [];
       items.push({ label: "The title is in A1", ok: norm(sheet.value("A1")) === norm(TITLE),
         hint: "A1 should say " + TITLE + "." });
-      var empty2 = ["A2", "B2", "C2", "D2"].every(function (r) { return sheet.raw(r) == null; });
-      items.push({ label: "Row 2 is left empty", ok: empty2, hint: "Leave row 2 empty: it gives the title some space." });
+      // An empty row 2 only counts once they've skipped past it, or a blank
+      // sheet starts with this one already ticked.
+      var empty2 = ["A2", "B2", "C2", "D2", "E2"].every(function (r) { return sheet.raw(r) == null; });
+      var row3Started = ["A3", "B3", "C3", "D3", "E3"].some(function (r) { return sheet.raw(r) != null; });
+      items.push({ label: "Row 2 is left empty", ok: empty2 && row3Started,
+        hint: empty2 ? "Skip row 2 and start the headings in row 3: A3 should say " + HEADERS[0] + "."
+                     : "Leave row 2 empty: it gives the title some space." });
       var badHead = null;
       HEADERS.forEach(function (h, i) { if (!badHead && norm(sheet.value(COLS[i] + "3")) !== norm(h)) badHead = COLS[i] + "3 should say " + h + "."; });
       items.push({ label: "The four headings are in row 3", ok: !badHead, hint: badHead });

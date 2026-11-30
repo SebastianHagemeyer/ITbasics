@@ -151,8 +151,25 @@
     });
     updateReadout();
 
+    // A right answer: green "Yes" with a bar that drains, then the next
+    // question replaces it, so the tick never lingers on the new clue.
+    var CONFIRM_MS = 1200;
+    function confirmThen(fbEl, baseClass, text, next) {
+      fbEl.className = baseClass + " ok";
+      fbEl.textContent = text;
+      var bar = document.createElement("span");
+      bar.className = "bx-advance";
+      bar.style.animationDuration = CONFIRM_MS + "ms";
+      fbEl.appendChild(bar);
+      return setTimeout(function () {
+        fbEl.textContent = "";
+        fbEl.className = baseClass;
+        next();
+      }, CONFIRM_MS);
+    }
+
     var hunt = $("bx-hunt");
-    var step = -1;
+    var step = -1, wait = null;
     var ask = hunt.querySelector(".bx-hunt-ask");
     var fb = hunt.querySelector(".bx-hunt-fb");
     var start = hunt.querySelector(".bx-hunt-start");
@@ -173,7 +190,7 @@
     // Only a click (or Enter/Space) counts as an answer, so a keyboard user
     // arrowing across the grid isn't told "try again" on every cell.
     function onHuntSelect(ref, activated) {
-      if (step < 0 || !activated) return;
+      if (step < 0 || !activated || wait) return;
       var want = HUNT[step].ref;
       var v = XLSheet.show(mainSheet.value(ref));
       if (ref === want) {
@@ -188,9 +205,10 @@
           start.textContent = "Hunt again";
           return;
         }
-        fb.textContent = "Yes, that's " + ref + ".";
-        fb.className = "bx-hunt-fb ok";
-        showStep();
+        wait = confirmThen(fb, "bx-hunt-fb", "Yes, that's " + ref + ".", function () {
+          wait = null;
+          showStep();
+        });
       } else {
         fb.textContent = "That's " + ref + (v ? ", which shows " + v : ", which is empty") + ". Try again.";
         fb.className = "bx-hunt-fb no";

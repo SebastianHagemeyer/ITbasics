@@ -7323,6 +7323,15 @@ span.hg-gtarget-name { cursor: default; }
 .bx-hunt-fb { margin: 0 0 10px; min-height: 1.3em; font-weight: 600; }
 .bx-hunt-fb.ok, .bx-num-fb.ok { color: var(--success-text); }
 .bx-hunt-fb.no, .bx-num-fb.no { color: var(--danger); }
+/* .btn's inline-flex beats the [hidden] attribute, so say it again here. */
+.bx-hunt .btn[hidden], .bx-hunt input[hidden] { display: none; }
+/* Drains under a right answer, then the next question takes its place. */
+.bx-advance {
+  display: block; width: min(100%, 14rem); height: 4px; margin-top: 6px; border-radius: 999px;
+  background: var(--success); transform-origin: left center;
+  animation: bxAdvance 1.2s linear forwards;
+}
+@keyframes bxAdvance { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .bx-formula-show {
   background: var(--code-bg); color: var(--code-text); padding: 12px 14px; border-radius: var(--radius-sm);
   overflow-x: auto; font-size: 0.95rem;
