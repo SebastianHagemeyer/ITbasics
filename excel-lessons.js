@@ -390,8 +390,13 @@
       var items = [];
       items.push({ label: "The title is in A1", ok: norm(sheet.value("A1")) === norm(TITLE),
         hint: "A1 should say " + TITLE + "." });
-      var empty2 = ["A2", "B2", "C2", "D2"].every(function (r) { return sheet.raw(r) == null; });
-      items.push({ label: "Row 2 is left empty", ok: empty2, hint: "Leave row 2 empty: it gives the title some space." });
+      // An empty row 2 only counts once they've skipped past it, or a blank
+      // sheet starts with this one already ticked.
+      var empty2 = ["A2", "B2", "C2", "D2", "E2"].every(function (r) { return sheet.raw(r) == null; });
+      var row3Started = ["A3", "B3", "C3", "D3", "E3"].some(function (r) { return sheet.raw(r) != null; });
+      items.push({ label: "Row 2 is left empty", ok: empty2 && row3Started,
+        hint: empty2 ? "Skip row 2 and start the headings in row 3: A3 should say " + HEADERS[0] + "."
+                     : "Leave row 2 empty: it gives the title some space." });
       var badHead = null;
       HEADERS.forEach(function (h, i) { if (!badHead && norm(sheet.value(COLS[i] + "3")) !== norm(h)) badHead = COLS[i] + "3 should say " + h + "."; });
       items.push({ label: "The four headings are in row 3", ok: !badHead, hint: badHead });
