@@ -94,6 +94,7 @@
       }
       try {
         await window.ITBasics.saveProgress(quizName, collect());
+        window.dispatchEvent(new CustomEvent("itbasics:answers", { detail: { quizName: quizName } }));
         boxes.forEach(function (box) {
           var n = box._ta.value.trim().length;
           if (!n) { box._status.textContent = ""; return; }
