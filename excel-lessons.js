@@ -236,6 +236,7 @@
           fb.textContent = "Done!";
           fb.className = "bx-num-fb ok";
           btn.textContent = "Play again";
+          input.hidden = true;
           round = 0;
           return;
         }
@@ -250,7 +251,7 @@
       }
     }
     btn.addEventListener("click", function () {
-      if (!target) { round = 0; fb.textContent = ""; btn.textContent = "Check"; pick(); input.focus(); return; }
+      if (!target) { round = 0; fb.textContent = ""; btn.textContent = "Check"; input.hidden = false; pick(); input.focus(); return; }
       go();
     });
     input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); if (target) go(); } });
@@ -268,6 +269,7 @@
     hStart.addEventListener("click", function () {
       step = 0;
       sheet.setMarks({}); target = null;
+      input.hidden = true; btn.textContent = "Start";
       hStart.hidden = true;
       hFb.textContent = ""; hFb.className = "bx-hunt-fb";
       hAsk.textContent = "1 of " + HUNT.length + ": " + HUNT[0].ask;
