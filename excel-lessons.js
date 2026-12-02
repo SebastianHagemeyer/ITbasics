@@ -753,7 +753,112 @@
     check();
   }
 
+  // ---- Copyable data for real Excel ------------------------------------------
+  // <div class="xl-data" data-rows="8"></div> shows the leaderboard as a table
+  // with a Copy button. The copy is tab-separated in the same layout as the
+  // sheets here (title in A1, row 2 empty, headings in row 3), so pasting into
+  // A1 puts every value in its own cell. "Random numbers" keeps the players
+  // but rolls new scores, remembered per student so a reload keeps them.
+
+  function randomScore() { return 50 + 5 * Math.floor(Math.random() * 141); } // 50 to 750, steps of 5
+
+  function copyText(text, done) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    } else fallback();
+  }
+
+  function initDataCopy() {
+    var hosts = document.querySelectorAll(".xl-data");
+    Array.prototype.forEach.call(hosts, function (host, n) {
+      var count = Math.min(PLAYERS.length, parseInt(host.getAttribute("data-rows"), 10) || PLAYERS.length);
+      var key = "itbasics-xl-random-" + ((session() && session().code) || "anon");
+      var saved = null;
+      try { saved = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { saved = null; }
+      var state = {
+        mode: saved && saved.mode === "random" ? "random" : "class",
+        scores: saved && Array.isArray(saved.scores) && saved.scores.length >= count ? saved.scores : null
+      };
+
+      host.innerHTML =
+        '<div class="xl-data-bar" role="group" aria-label="Which numbers">' +
+          '<button type="button" class="xl-data-mode" data-mode="class">Class numbers</button>' +
+          '<button type="button" class="xl-data-mode" data-mode="random">Random numbers</button>' +
+          '<button type="button" class="linklike xl-data-reroll" hidden>Roll new numbers</button>' +
+        '</div>' +
+        '<p class="xl-data-title"></p>' +
+        '<table class="data-table xl-copy"><thead><tr></tr></thead><tbody></tbody></table>' +
+        '<button type="button" class="btn btn-primary xl-data-copy">Copy the table</button>' +
+        '<p class="bx-fb" aria-live="polite" hidden></p>';
+      var modeBtns = host.querySelectorAll(".xl-data-mode");
+      var reroll = host.querySelector(".xl-data-reroll");
+      var fb = host.querySelector(".bx-fb");
+      host.querySelector(".xl-data-title").textContent = TITLE;
+      var headRow = host.querySelector("thead tr");
+      HEADERS.forEach(function (h) { var th = document.createElement("th"); th.textContent = h; headRow.appendChild(th); });
+
+      function roll() {
+        state.scores = PLAYERS.map(function () { return [randomScore(), randomScore(), randomScore()]; });
+      }
+      function rows() {
+        return PLAYERS.slice(0, count).map(function (p, i) {
+          return state.mode === "random" ? [p[0]].concat(state.scores[i]) : p.slice();
+        });
+      }
+      function save() {
+        try { localStorage.setItem(key, JSON.stringify(state)); } catch (e) { /* private mode: fine */ }
+      }
+      function render() {
+        Array.prototype.forEach.call(modeBtns, function (b) {
+          var on = b.getAttribute("data-mode") === state.mode;
+          b.classList.toggle("on", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        reroll.hidden = state.mode !== "random";
+        var tb = host.querySelector("tbody");
+        tb.innerHTML = "";
+        rows().forEach(function (r) {
+          var tr = document.createElement("tr");
+          r.forEach(function (v) { var td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+          tb.appendChild(tr);
+        });
+        fb.hidden = true;
+      }
+
+      Array.prototype.forEach.call(modeBtns, function (b) {
+        b.addEventListener("click", function () {
+          state.mode = b.getAttribute("data-mode");
+          if (state.mode === "random" && !state.scores) roll();
+          save(); render();
+        });
+      });
+      reroll.addEventListener("click", function () { roll(); save(); render(); });
+      host.querySelector(".xl-data-copy").addEventListener("click", function () {
+        var lines = [TITLE, "", HEADERS.join("\t")].concat(rows().map(function (r) { return r.join("\t"); }));
+        copyText(lines.join("\r\n") + "\r\n", function (ok) {
+          fb.hidden = false;
+          fb.className = "bx-fb " + (ok ? "ok" : "no");
+          fb.textContent = ok
+            ? "Copied. In Excel, click A1 and press Ctrl + V."
+            : "Your browser blocked the copy. Drag across the table to select it, press Ctrl + C, then paste into A3 in Excel and type the title in A1.";
+        });
+      });
+      render();
+    });
+  }
+
   function boot() {
+    initDataCopy();
     if (!X) return;
     initChecks();
     initTyped();

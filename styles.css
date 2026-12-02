@@ -7422,6 +7422,16 @@ span.hg-gtarget-name { cursor: default; }
 }
 .xl-fname input { width: min(100%, 22rem); text-transform: none; }
 .xl-copy { max-width: 32rem; }
+.xl-data { margin: 12px 0; }
+.xl-data-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.xl-data-mode {
+  padding: 6px 14px; font: inherit; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text);
+}
+.xl-data-mode.on { background: var(--primary); border-color: var(--primary); color: #fff; } /* white on a fill */
+.xl-data-reroll { margin-left: 4px; }
+.xl-data-title { margin: 0 0 4px; font-weight: 700; }
+.xl-data .xl-copy { margin-bottom: 12px; }
 .linklike {
   background: none; border: none; padding: 0; font: inherit; color: var(--primary-ink);
   text-decoration: underline; cursor: pointer;
