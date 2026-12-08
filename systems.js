@@ -19,65 +19,13 @@
     "ssd": svg('<rect x="3" y="6" width="18" height="12" rx="1.5"/><rect x="8" y="9" width="8.5" height="6" rx="1"/><path d="M5.5 9.5h1.5M5.5 12h1.5M5.5 14.5h1.5"/>')
   };
 
-  // ------------------------------------------------------------------
-  // Device sorter: tap a device chip, then tap a bin (Input / Output /
-  // Storage) to drop it there. "Check" marks each chip right or wrong.
-  // ------------------------------------------------------------------
-  function initSorter() {
-    var sorter = document.querySelector(".ds-sorter");
-    if (!sorter) return;
-    var tray = sorter.querySelector(".ds-tray");
-    var result = sorter.querySelector(".ds-result");
-    var selected = null;
-
-    function pick(chip) {
-      if (selected) selected.classList.remove("selected");
-      if (selected === chip) { selected = null; return; }
-      selected = chip;
-      chip.classList.add("selected");
-    }
-
-    function place(container) {
-      if (!selected) return;
-      container.appendChild(selected);
-      selected.classList.remove("selected", "correct", "wrong");
-      selected = null;
-    }
-
-    sorter.querySelectorAll(".ds-chip").forEach(function (chip) {
+  // Device sorter icons. The sorting itself (drag, tap and keyboard, Check
+  // and Reset) is dragsort.js; this only puts an icon on each device chip.
+  function decorateChips() {
+    document.querySelectorAll(".ds-chip").forEach(function (chip) {
       var label = chip.textContent.trim();
-      chip.innerHTML = (ICONS[label.toLowerCase()] || "") + '<span class="ds-chip-label">' + label + "</span>";
-      chip.addEventListener("click", function (e) { e.stopPropagation(); pick(chip); });
-    });
-    sorter.querySelectorAll(".ds-bin").forEach(function (bin) {
-      bin.addEventListener("click", function () { place(bin.querySelector(".ds-drop")); });
-    });
-    tray.addEventListener("click", function () { place(tray); });
-
-    sorter.querySelector(".ds-check").addEventListener("click", function () {
-      var chips = sorter.querySelectorAll(".ds-chip");
-      var correct = 0, sorted = 0, totalC = chips.length;
-      chips.forEach(function (chip) {
-        chip.classList.remove("correct", "wrong");
-        var bin = chip.closest(".ds-bin");
-        if (!bin) return;
-        sorted++;
-        if (bin.dataset.cat === chip.dataset.cat) { chip.classList.add("correct"); correct++; }
-        else chip.classList.add("wrong");
-      });
-      result.className = "ds-result" + (correct === totalC ? " all" : "");
-      result.textContent = correct + " / " + totalC + " sorted correctly" +
-        (sorted < totalC ? " (" + (totalC - sorted) + " still in the tray)" : "");
-    });
-
-    sorter.querySelector(".ds-reset").addEventListener("click", function () {
-      sorter.querySelectorAll(".ds-chip").forEach(function (chip) {
-        chip.classList.remove("correct", "wrong", "selected");
-        tray.appendChild(chip);
-      });
-      selected = null;
-      result.textContent = "";
-      result.className = "ds-result";
+      var icon = ICONS[label.toLowerCase()];
+      if (icon) chip.innerHTML = icon + '<span class="ds-chip-label">' + label + "</span>";
     });
   }
 
@@ -113,7 +61,7 @@
 
   function boot() {
     if (!window.ITBasics || !window.ITBasics.getSession()) { location.replace("/"); return; }
-    initSorter();
+    decorateChips();
     initChecks();
   }
 
