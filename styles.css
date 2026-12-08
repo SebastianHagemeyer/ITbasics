@@ -7494,3 +7494,18 @@ span.hg-gtarget-name { cursor: default; }
   margin: 0; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--surface);
   border: 1px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 0.95rem;
 }
+
+/* ---- Drag to sort (dragsort.js) ------------------------------------------ */
+.ds-chip { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ds-chip.ds-dragging { opacity: 0.35; }
+.ds-ghost {
+  position: fixed; left: 0; top: 0; z-index: 1000; margin: 0; pointer-events: none; cursor: grabbing;
+  box-shadow: 0 10px 24px rgba(20, 22, 50, 0.25); border-color: var(--primary);
+}
+.ds-holding .ds-bin { border-style: dashed; border-color: var(--primary); }
+.ds-bin.ds-over, .ds-tray.ds-over {
+  border-color: var(--primary); border-style: solid; background: rgba(var(--primary-rgb), 0.08);
+  box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.18);
+}
+.ds-bin:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { .ds-bin, .ds-tray { transition: background 0.12s, border-color 0.12s; } }
