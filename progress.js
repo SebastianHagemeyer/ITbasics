@@ -23,6 +23,7 @@
     { key: "libraries",   label: "Libraries & import", href: "/topics/libraries/" },
     { key: "ideas",       label: "Game Ideas & Design", href: "/topics/ideas/" },
     { key: "terminal",    label: "The Terminal",   href: "/topics/terminal/" },
+    { key: "ai",          label: "AI Tools",       href: "/topics/ai/" },
     { key: "binary-excel", label: "Binary meets Excel (Pre-VET)", href: "/topics/binary-excel/" },
     { key: "excel-basics", label: "Excel 1: What is a spreadsheet?", href: "/topics/excel-basics/" },
     { key: "excel-format", label: "Excel 2: Make it readable", href: "/topics/excel-format/" },
@@ -94,7 +95,7 @@
       if (res.error) return { error: res.error.message, rows: [] };
       return { rows: res.data || [] };
     }
-    var names = ["programming", "html", "python", "pseudocode", "pseudocode-task", "variables", "variables-task", "strings", "strings-task", "errors", "decisions", "decisions-task", "loops", "loops-for-task", "loops-while-task", "binary", "codes", "codes-task", "systems", "networks", "os", "ideas", "terminal", "binary-excel", "binary-excel-task", "excel-basics", "excel-basics-task", "excel-format", "excel-format-task", "excel-formulas", "excel-formulas-task", "freeplay", "livecoding"];
+    var names = ["programming", "html", "python", "pseudocode", "pseudocode-task", "variables", "variables-task", "strings", "strings-task", "errors", "decisions", "decisions-task", "loops", "loops-for-task", "loops-while-task", "binary", "codes", "codes-task", "systems", "networks", "os", "ideas", "terminal", "ai", "binary-excel", "binary-excel-task", "excel-basics", "excel-basics-task", "excel-format", "excel-format-task", "excel-formulas", "excel-formulas-task", "freeplay", "livecoding"];
     var rows = [];
     names.forEach(function (name) {
       var raw = localStorage.getItem("itbasics-attempts-" + student.code + "-" + name);
@@ -253,6 +254,8 @@
       "Take the test and write the three answers on the lesson page");
     blendWritten("ideas", written.ideas, 4, 5,
       "Take the test and fill in the design doc on the lesson page");
+    blendWritten("ai", written.ai, 3, 7,
+      "Take the test and write the three answers on the lesson page");
 
     // The Pre-VET modules have all three parts: the test (40%), the task
     // (30%) and the three written answers (30%). Same sum as hw-status.js
@@ -449,6 +452,7 @@
     var written = {};
     try { written.systems = await window.ITBasics.loadProgress("answers-systems"); } catch (e) { /* fine */ }
     try { written.ideas = await window.ITBasics.loadProgress("answers-ideas"); } catch (e) { /* fine */ }
+    try { written.ai = await window.ITBasics.loadProgress("answers-ai"); } catch (e) { /* fine */ }
     for (var pv = 0; pv < PREVET.length; pv++) {
       try { written[PREVET[pv]] = await window.ITBasics.loadProgress("answers-" + PREVET[pv]); } catch (e) { /* fine */ }
     }
