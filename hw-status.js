@@ -33,6 +33,7 @@
     os:          { label: "Computer Skills",  test: "os" },
     ideas:       { label: "Game Ideas & Design", test: "ideas", answers: { name: "answers-ideas", total: 4 } },
     terminal:    { label: "The Terminal",     test: "terminal" },
+    ai:          { label: "AI Tools",         test: "ai", answers: { name: "answers-ai", total: 3 } },
     // Pre-VET. The only module with all three parts: the test, the formula
     // task and the written answers. weights are [test, task, written].
     "binary-excel": { label: "Binary meets Excel", test: "binary-excel", tasks: ["binary-excel-task"],

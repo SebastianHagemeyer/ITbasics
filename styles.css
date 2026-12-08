@@ -7436,3 +7436,61 @@ span.hg-gtarget-name { cursor: default; }
   background: none; border: none; padding: 0; font: inherit; color: var(--primary-ink);
   text-decoration: underline; cursor: pointer;
 }
+
+/* ---- AI Tools module (/topics/ai/, ai.js) ------------------------------- */
+.ds-bins-2 { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 540px) { .ds-bins-2 { grid-template-columns: 1fr; } }
+
+.ai-predict {
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 18px; margin: 16px 0;
+}
+.ai-predict-text { font-size: 1.25rem; font-weight: 600; margin: 0 0 14px; min-height: 1.6em; }
+.ai-predict-word { color: var(--ink-violet); }
+.ai-predict-cursor {
+  display: inline-block; width: 0.55em; height: 1.1em; margin-left: 4px; vertical-align: -0.15em;
+  background: var(--ink-violet); animation: aiBlink 1s steps(1) infinite;
+}
+@keyframes aiBlink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ai-predict-cursor { animation: none; } }
+.ai-predict-opts { display: grid; gap: 8px; margin-bottom: 12px; }
+.ai-predict-opt {
+  display: grid; grid-template-columns: minmax(7rem, 10rem) 1fr 3.2rem; align-items: center; gap: 10px;
+  padding: 9px 12px; font: inherit; text-align: left; cursor: pointer;
+  background: var(--surface); color: var(--text); border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+}
+.ai-predict-opt:hover { border-color: var(--primary); }
+.ai-predict-label { font-weight: 700; }
+.ai-predict-bar { height: 10px; border-radius: 999px; background: var(--tint-violet); overflow: hidden; }
+.ai-predict-bar span { display: block; height: 100%; background: var(--ink-violet); border-radius: 999px; }
+.ai-predict-pct { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ai-predict-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ai-predict-note { margin: 12px 0 0; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--tint-violet); color: var(--ink-violet); font-weight: 600; }
+
+.ai-chat {
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 18px; margin: 16px 0; display: grid; gap: 12px;
+}
+.ai-msg { max-width: 46rem; padding: 12px 14px; border-radius: 14px; }
+.ai-msg p { margin: 0 0 8px; }
+.ai-msg p:last-child { margin-bottom: 0; }
+.ai-msg-me { justify-self: end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; } /* white on a fill */
+.ai-msg-bot { justify-self: start; background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+.ai-msg-name { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.ai-claims { margin: 0 0 8px; padding-left: 1.2rem; display: grid; gap: 4px; }
+.ai-claim {
+  font: inherit; color: var(--text); text-align: left; cursor: pointer;
+  background: none; border: 1.5px dashed transparent; border-radius: 6px; padding: 2px 6px; margin: 0 -6px;
+}
+.ai-claim:hover { border-color: var(--border); background: var(--tint-neutral); }
+.ai-claim.flagged { border-color: var(--ink-warm); border-style: solid; background: var(--tint-warm); color: var(--ink-warm); }
+.ai-claim.right { border-style: solid; border-color: var(--success); background: var(--success-bg); color: var(--success-text); }
+.ai-claim.missed { border-style: solid; border-color: var(--danger); background: var(--danger-bg); color: var(--ink-red); }
+.ai-claim.wrongflag { border-style: solid; border-color: var(--border); background: var(--tint-neutral); color: var(--text); }
+.ai-claim-why { display: block; margin: 4px 0 6px; font-size: 0.92rem; color: var(--muted); }
+.ai-chat-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.ai-chat .bx-fb { margin: 0; }
+.ai-prompt {
+  margin: 0; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--surface);
+  border: 1px solid var(--border); font-family: ui-monospace, Consolas, monospace; font-size: 0.95rem;
+}

@@ -39,6 +39,8 @@
     { key: "ideas",       label: "Game Ideas & Design (module)", group: "Modules & quizzes", quizzes: ["ideas"],
       answersModule: "ideas", answersTotal: 4, compute: computeWithAnswers("ideas", "ideas", 4) },
     { key: "terminal",    label: "The Terminal (module)",      group: "Modules & quizzes", quizzes: ["terminal"],   compute: testCompute("terminal") },
+    { key: "ai",          label: "AI Tools (module)",          group: "Modules & quizzes", quizzes: ["ai"],
+      answersModule: "ai", answersTotal: 3, compute: computeWithAnswers("ai", "ai", 3) },
     { key: "binary-excel", label: "Binary meets Excel (Pre-VET)", group: "Pre-VET", quizzes: ["binary-excel", "binary-excel-task"],
       answersModule: "binary-excel", answersTotal: 3, compute: computePrevet("binary-excel", "Formula") },
     { key: "excel-basics", label: "Excel 1: What is a spreadsheet?", group: "Pre-VET", quizzes: ["excel-basics", "excel-basics-task"],

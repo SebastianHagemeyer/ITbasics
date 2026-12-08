@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- include: head-top -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- We do our own light/dark, driven by data-theme (see the script below).
+       This tells the browser so, so it does not run its own "force dark" over
+       the top: without it some mobile browsers auto-darken the light theme's
+       backgrounds while leaving our dark text dark, which is dark-on-dark. The
+       CSS color-scheme property says the same thing, but a few browsers only
+       act on the meta tag. -->
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    // Decide the theme before the page paints, or a dark-mode student gets a
+    // white flash on every single navigation. This has to be inline and it has
+    // to be here: app.js loads at the end of <body>, which is far too late.
+    // It is also the only place prefers-color-scheme is read, so the stylesheet
+    // needs just one dark block instead of two that can drift apart.
+    (function () {
+      try {
+        var saved = localStorage.getItem("itbasics-theme");
+        var dark = saved
+          ? saved === "dark"
+          : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (dark) document.documentElement.dataset.theme = "dark";
+      } catch (e) {
+        /* Private browsing can throw on localStorage. Light is a fine default. */
+      }
+    })();
+  </script>
+  <!-- Only drives the header button. Deferred, because the theme itself is
+       already settled by the script above. -->
+  <script src="/theme.js" defer></script>
+  <!-- /include -->
+  <title>AI Tools | Hallam IT Basics</title>
+  <!-- include: head-assets -->
+  <link rel="icon" type="image/svg+xml" href="/logo-binary.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <!-- /include -->
+  <!-- include: head-gate -->
+  <script>
+    (function () {
+      try {
+        if (!JSON.parse(localStorage.getItem("itbasics-session"))) {
+          location.replace("/");
+        }
+      } catch (e) { location.replace("/"); }
+    })();
+  </script>
+  <!-- /include -->
+</head>
+<body>
+  <!-- include: nav active="learn" -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo">
+        <img class="logo-mark" src="/logo-binary.svg" alt="" width="32" height="32" />
+        <span>Hallam IT Basics</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/">Home</a>
+        <div class="nav-dropdown" data-open="false">
+          <button type="button" class="nav-dropdown-toggle active" aria-haspopup="true" aria-expanded="false">
+            Learn
+            <svg class="nav-chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="nav-dropdown-menu" role="menu">
+            <a href="/modules/" role="menuitem">All modules</a>
+            <a href="/docs/" role="menuitem">Documentation</a>
+            <a href="/assignments/" role="menuitem">Assignments</a>
+          </div>
+        </div>
+        <div class="nav-dropdown" data-open="false">
+          <button type="button" class="nav-dropdown-toggle" aria-haspopup="true" aria-expanded="false">
+            Play
+            <svg class="nav-chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="nav-dropdown-menu" role="menu">
+            <a href="/sandbox/" role="menuitem">Sandbox</a>
+            <a href="/challenges/" role="menuitem">Live Coding</a>
+            <a href="/freeplay/" role="menuitem">Freeplay</a>
+            <a href="/leaderboard/" role="menuitem">Leaderboard</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <!-- /include -->
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <p class="eyebrow">AI Tools</p>
+        <h1>Using AI without getting fooled</h1>
+        <p class="lead">Chatbots, image makers and homework helpers are everywhere. They can be brilliant, and they can be confidently wrong. Learn how they actually work, so you know when to trust them, what to never type in, and how to use them without skipping your own learning.</p>
+        <div class="hero-ctas hero-ctas-quick">
+          <a href="#predict" class="btn btn-primary">Play the next-word game <span class="arrow" aria-hidden="true"></span></a>
+        </div>
+      </div>
+    </section>
+
+    <div class="container lesson-layout">
+      <aside class="lesson-toc" aria-label="On this page">
+        <h4>On this page</h4>
+        <ol>
+          <li><a href="#what">What is an AI tool?</a></li>
+          <li><a href="#predict">How a chatbot writes</a></li>
+          <li><a href="#wrong">Why it gets things wrong</a></li>
+          <li><a href="#check">Fact-check the chatbot</a></li>
+          <li><a href="#prompts">Asking good questions</a></li>
+          <li><a href="#privacy">What never to type in</a></li>
+          <li><a href="#honest">Learning, not skipping</a></li>
+          <li><a href="#test">Module test</a></li>
+          <li><a href="#glossary">Glossary</a></li>
+        </ol>
+      </aside>
+
+      <article class="lesson">
+        <section id="what">
+          <h2>1. What is an AI tool?</h2>
+          <p><strong>AI</strong> stands for <strong>artificial intelligence</strong>: computer programs that do jobs we used to think needed a human brain, like writing, drawing, translating or recognising faces. You have probably used more of them than you think:</p>
+          <table class="data-table">
+            <thead><tr><th>Kind of tool</th><th>What it does</th><th>Examples</th></tr></thead>
+            <tbody>
+              <tr><td>Chatbot</td><td>Writes answers to your questions</td><td>ChatGPT, Gemini, Copilot, Claude</td></tr>
+              <tr><td>Image generator</td><td>Makes a picture from a description</td><td>The "create image" button in many apps</td></tr>
+              <tr><td>Recommendations</td><td>Picks what you see next</td><td>Your YouTube, TikTok or Spotify feed</td></tr>
+              <tr><td>Everyday helpers</td><td>Small jobs in the background</td><td>Autocorrect, phone face unlock, live captions, translate</td></tr>
+            </tbody>
+          </table>
+          <p>None of these were programmed line by line with the answers. Instead, they were <strong>trained</strong>: shown a gigantic pile of examples (text, photos, songs) until they got good at spotting the <strong>patterns</strong> in them. That pile is called the <strong>training data</strong>.</p>
+          <div class="callout">
+            <strong>Key idea:</strong> an AI tool doesn't <em>know</em> things the way you do. It has learned patterns from its training data, and it uses those patterns to make its best guess.
+          </div>
+        </section>
+
+        <section id="predict">
+          <h2>2. How a chatbot writes</h2>
+          <p>A chatbot is built on a <strong>large language model</strong>. Its one trick is this: look at the words so far and <strong>predict the next word</strong>. Then do it again. And again. A whole essay is just thousands of "what word probably comes next?" guesses in a row.</p>
+          <p>Try being the model. Each button shows how likely that word is to come next. Pick one and keep going, or let the model choose for you.</p>
+          <div class="ai-predict" id="ai-predict">
+            <p class="ai-predict-text" aria-live="polite"></p>
+            <div class="ai-predict-opts"></div>
+            <div class="ai-predict-actions">
+              <button type="button" class="btn btn-ghost" data-act="likely">Model picks: most likely</button>
+              <button type="button" class="btn btn-ghost" data-act="random">Model picks: a bit random</button>
+              <button type="button" class="linklike" data-act="reset">Start again</button>
+            </div>
+            <p class="ai-predict-note" hidden></p>
+          </div>
+          <p>Notice that nothing here was <em>looked up</em>. The model isn't checking facts, it's choosing words that <strong>sound right</strong> after the words before. Most of the time, what sounds right is also true. Sometimes it isn't.</p>
+          <div class="kcheck" data-answer="b">
+            <p class="kcheck-q"><strong>Check your understanding:</strong> When a chatbot writes an answer, what is it actually doing?</p>
+            <div class="kcheck-options">
+              <button type="button" class="kcheck-opt" data-key="a">Searching a big list of correct answers</button>
+              <button type="button" class="kcheck-opt" data-key="b">Predicting likely next words, one after another</button>
+              <button type="button" class="kcheck-opt" data-key="c">Asking a real person to type the reply</button>
+              <button type="button" class="kcheck-opt" data-key="d">Copying the first website it finds</button>
+            </div>
+            <p class="kcheck-feedback" hidden></p>
+            <p class="kcheck-explain" hidden>It predicts the next word from patterns in its training data, then the next, then the next. That's why it always sounds fluent, even on the rare occasions it's talking nonsense.</p>
+          </div>
+          <div class="brainbox" data-module="ai" data-q="next-word"
+               data-prompt="In your own words, explain to a friend how a chatbot decides what to write next."
+               data-placeholder="A chatbot looks at the words so far and...">
+          </div>
+        </section>
+
+        <section id="wrong">
+          <h2>3. Why it gets things wrong</h2>
+          <p>Because it predicts instead of knowing, an AI tool can go wrong in three big ways:</p>
+          <ul>
+            <li><strong>It makes things up.</strong> When it doesn't have a good pattern to follow, it still writes something that sounds right: a fake fact, a made-up quote, a book that doesn't exist. This is called a <strong>hallucination</strong>, and it's said just as confidently as the true stuff.</li>
+            <li><strong>It can be out of date.</strong> Its training data stops on a certain date. Unless the tool also searches the web, it may not know about anything after that.</li>
+            <li><strong>It can be unfair.</strong> It learned from things people wrote and made, and people aren't always fair. If the training data is full of stereotypes, the AI repeats them. Ask some image generators for "a doctor" and "a nurse" and look at who they draw. This is called <strong>bias</strong>.</li>
+          </ul>
+          <div class="callout">
+            <strong>The rule:</strong> sounding confident is not the same as being right. Anything that matters (a fact for an assignment, health advice, a news story) gets checked somewhere reliable.
+          </div>
+        </section>
+
+        <section id="check">
+          <h2>4. Fact-check the chatbot</h2>
+          <p>Someone asked a chatbot for help with a project. Its answer looks great, but <strong>one fact is wrong</strong> and <strong>the source is made up</strong>. Tap the two parts you'd catch, then press Check.</p>
+          <div class="ai-chat" id="ai-chat">
+            <div class="ai-msg ai-msg-me">Give me some facts about Australia for my project, with a source.</div>
+            <div class="ai-msg ai-msg-bot">
+              <p class="ai-msg-name">Chatbot</p>
+              <p>Great topic! Here are some facts about Australia:</p>
+              <ul class="ai-claims">
+                <li><button type="button" class="ai-claim" data-bad="0" data-why="True. Canberra was built to be the capital, and Parliament has met there since 1927.">Canberra is the capital city of Australia.</button></li>
+                <li><button type="button" class="ai-claim" data-bad="0" data-why="True. New South Wales, Victoria, Queensland, South Australia, Western Australia and Tasmania.">Australia has six states.</button></li>
+                <li><button type="button" class="ai-claim" data-bad="1" data-why="Wrong. Mount Kosciuszko is about 2,228 metres high. The name is right, the number is invented: a classic hallucination, because it sounds so exact.">Mount Kosciuszko, Australia's tallest mountain, is over 4,000 metres high.</button></li>
+                <li><button type="button" class="ai-claim" data-bad="0" data-why="True. It stretches about 2,300 kilometres along the Queensland coast.">The Great Barrier Reef is the largest coral reef system in the world.</button></li>
+              </ul>
+              <p><button type="button" class="ai-claim" data-bad="1" data-why="Made up. We invented this book for the example, which is exactly what chatbots do: a real-sounding author, title and page number for a book nobody wrote. If you can't find a source yourself, you can't use it.">Source: Harper, L. (2019). <em>Australia: A Land of Records</em>, page 214.</button></p>
+            </div>
+            <div class="ai-chat-actions">
+              <button type="button" class="btn btn-primary" data-act="check">Check</button>
+              <button type="button" class="linklike" data-act="reset">Start again</button>
+            </div>
+            <p class="bx-fb" aria-live="polite" hidden></p>
+          </div>
+          <div class="brainbox" data-module="ai" data-q="check-it"
+               data-prompt="A chatbot gives you a fact you want to use in an assignment. What would you do before you use it, and why?"
+               data-placeholder="Before I used it, I would...">
+          </div>
+        </section>
+
+        <section id="prompts">
+          <h2>5. Asking good questions</h2>
+          <p>What you type into an AI tool is called a <strong>prompt</strong>. A vague prompt gets a vague answer. A good prompt gives the tool four things:</p>
+          <table class="data-table">
+            <thead><tr><th>Ingredient</th><th>Ask yourself</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Task</strong></td><td>What exactly do I want?</td><td>Explain how a loop works</td></tr>
+              <tr><td><strong>Context</strong></td><td>Who am I, what do I already know?</td><td>I'm in Year 8 and just learnt Python variables</td></tr>
+              <tr><td><strong>Format</strong></td><td>What should the answer look like?</td><td>Use a short example and 3 dot points</td></tr>
+              <tr><td><strong>Limits</strong></td><td>What should it not do?</td><td>Don't give me the full answer to my task</td></tr>
+            </tbody>
+          </table>
+          <div class="xl-compare">
+            <div><p class="xl-compare-label">Vague</p><p class="ai-prompt">loops</p></div>
+            <div><p class="xl-compare-label">Useful</p><p class="ai-prompt">I'm in Year 8 and just learnt Python variables. Explain what a for loop does using one short example, in 3 dot points. Don't write my homework for me.</p></div>
+          </div>
+          <p>If the first answer isn't right, don't start over: <strong>reply</strong> and steer it. "Simpler, please." "Give me a different example." "Ask me a question to check I understood."</p>
+          <div class="kcheck" data-answer="c">
+            <p class="kcheck-q"><strong>Check your understanding:</strong> Which prompt will get the most useful answer?</p>
+            <div class="kcheck-options">
+              <button type="button" class="kcheck-opt" data-key="a">volcanoes</button>
+              <button type="button" class="kcheck-opt" data-key="b">Tell me everything about volcanoes</button>
+              <button type="button" class="kcheck-opt" data-key="c">I'm in Year 7. Explain why volcanoes erupt in 5 simple sentences, then quiz me with 2 questions.</button>
+              <button type="button" class="kcheck-opt" data-key="d">Write my volcano assignment</button>
+            </div>
+            <p class="kcheck-feedback" hidden></p>
+            <p class="kcheck-explain" hidden>It has all four ingredients: the task (explain why they erupt), context (Year 7), format (5 simple sentences) and a limit that keeps you learning (quiz me instead of doing it for me).</p>
+          </div>
+        </section>
+
+        <section id="privacy">
+          <h2>6. What never to type in</h2>
+          <p>Treat a chatbot like a stranger on the internet who has a very good memory. What you type can be <strong>stored</strong> by the company that runs it, read by staff, or used to train future versions. So some things stay out of the box.</p>
+          <p>Sort these. Tap one, then tap the bin it belongs in, then press Check.</p>
+          <div class="ds-sorter">
+            <div class="ds-tray">
+              <button type="button" class="ds-chip" data-cat="ok">A maths question</button>
+              <button type="button" class="ds-chip" data-cat="keep">Your password</button>
+              <button type="button" class="ds-chip" data-cat="ok">A Python error message</button>
+              <button type="button" class="ds-chip" data-cat="keep">Your home address</button>
+              <button type="button" class="ds-chip" data-cat="ok">Ideas for a poster</button>
+              <button type="button" class="ds-chip" data-cat="keep">A photo of your friend</button>
+              <button type="button" class="ds-chip" data-cat="ok">Your story, with the names changed</button>
+              <button type="button" class="ds-chip" data-cat="keep">Your full name and school</button>
+            </div>
+            <div class="ds-bins ds-bins-2">
+              <div class="ds-bin" data-cat="ok"><h4>OK to type in</h4><div class="ds-drop"></div></div>
+              <div class="ds-bin" data-cat="keep"><h4>Keep it to yourself</h4><div class="ds-drop"></div></div>
+            </div>
+            <div class="ds-actions">
+              <button type="button" class="btn btn-primary ds-check">Check</button>
+              <button type="button" class="btn btn-ghost ds-reset">Reset</button>
+              <span class="ds-result" aria-live="polite"></span>
+            </div>
+          </div>
+          <h3>Fakes of real people</h3>
+          <p>AI can now make fake photos, videos and voices that look and sound real. These are called <strong>deepfakes</strong>. Never make or share a fake of a real person: it can hurt them badly, and some kinds are a crime in Australia. If someone makes one of you, tell a trusted adult, and you can report it to the <a href="https://www.esafety.gov.au/" target="_blank" rel="noopener">eSafety Commissioner</a>.</p>
+          <div class="try-box">
+            <h4>Before you sign up</h4>
+            <p>Many AI tools have an age limit, and some are 18+. Check the rules before you make an account, and stick to the tools your school gives you for schoolwork.</p>
+          </div>
+        </section>
+
+        <section id="honest">
+          <h2>7. Learning, not skipping</h2>
+          <p>AI can be a great tutor: it never gets tired of explaining, and it can quiz you as many times as you like. It can also do your work <em>for</em> you, and then you've learnt nothing (and your teacher can usually tell). The difference is who does the thinking.</p>
+          <table class="data-table">
+            <thead><tr><th>Helps you learn</th><th>Skips the learning</th></tr></thead>
+            <tbody>
+              <tr><td>"Explain this in a simpler way"</td><td>"Write my answer"</td></tr>
+              <tr><td>"Quiz me on this topic"</td><td>Copying its answer into your work</td></tr>
+              <tr><td>"What's wrong with my code? Give me a hint, not the fix"</td><td>Pasting the whole task and handing in what comes out</td></tr>
+              <tr><td>"Give me feedback on my draft"</td><td>"Rewrite my friend's work so it looks different"</td></tr>
+            </tbody>
+          </table>
+          <div class="callout">
+            <strong>Three rules:</strong> check what your teacher allows for each task. Say when you used AI and what for. And you're responsible for everything you hand in, including the AI's mistakes.
+          </div>
+          <div class="kcheck" data-answer="b">
+            <p class="kcheck-q"><strong>Check your understanding:</strong> Which of these is using AI to <strong>learn</strong>?</p>
+            <div class="kcheck-options">
+              <button type="button" class="kcheck-opt" data-key="a">Pasting in your assignment and handing in the answer</button>
+              <button type="button" class="kcheck-opt" data-key="b">Asking it to explain a topic you're stuck on, then writing your own answer</button>
+              <button type="button" class="kcheck-opt" data-key="c">Getting it to answer your online quiz</button>
+              <button type="button" class="kcheck-opt" data-key="d">Asking it to reword a friend's essay so it looks like yours</button>
+            </div>
+            <p class="kcheck-feedback" hidden></p>
+            <p class="kcheck-explain" hidden>You did the thinking and the writing; the AI just helped you understand. The other three hand your learning (and your marks) to a machine, and the last one is copying.</p>
+          </div>
+          <div class="brainbox" data-module="ai" data-q="learn-or-skip"
+               data-prompt="Describe ONE way using AI could help you learn, and ONE way it could stop you learning."
+               data-placeholder="It could help me learn by... but it could stop me learning if...">
+          </div>
+        </section>
+
+        <section id="test">
+          <h2>Module test</h2>
+          <p>Seven quick questions to check you have got it. Your best score shows on your <a href="/progress/">My Progress</a> page.</p>
+          <div class="module-test" data-test="ai">
+            <div class="mtest-q" data-answer="c">
+              <p class="mtest-prompt">1. How does a chatbot decide what to write?</p>
+              <div class="mtest-opts">
+                <button type="button" class="mtest-opt" data-key="a">It looks up the answer in an encyclopedia</button>
+                <button type="button" class="mtest-opt" data-key="b">A team of people types every reply</button>
+                <button type="button" class="mtest-opt" data-key="c">It predicts likely next words from patterns it learned</button>
+                <button type="button" class="mtest-opt" data-key="d">It copies the top search result</button>
+              </div>
+            </div>
+            <div class="mtest-q" data-answer="a">
+              <p class="mtest-prompt">2. What is an AI <strong>hallucination</strong>?</p>
+              <div class="mtest-opts">
+                <button type="button" class="mtest-opt" data-key="a">When it confidently gives information that is made up or wrong</button>
+                <button type="button" class="mtest-opt" data-key="b">When it shows a strange picture</button>
+                <button type="button" class="mtest-opt" data-key="c">When it crashes and stops working</button>
+                <button type="button" class="mtest-opt" data-key="d">When it refuses to answer</button>
+              </div>
+            </div>
+            <div class="mtest-q" data-answer="d">
+              <p class="mtest-prompt">3. Which of these is OK to type into an AI chatbot?</p>
+              <div class="mtest-opts">
+                <button type="button" class="mtest-opt" data-key="a">Your password, so it can remember it for you</button>
+                <button type="button" class="mtest-opt" data-key="b">Your home address</button>
+                <button type="button" class="mtest-opt" data-key="c">A photo of your friend</button>
+                <button type="button" class="mtest-opt" data-key="d">A question about how photosynthesis works</button>
+              </div>
+            </div>
+            <div class="mtest-q" data-answer="b">
+              <p class="mtest-prompt">4. A chatbot gives you a quote and a source for your assignment. What should you do?</p>
+              <div class="mtest-opts">
+                <button type="button" class="mtest-opt" data-key="a">Use it: chatbots always give real sources</button>
+                <button type="button" class="mtest-opt" data-key="b">Find the source yourself and check it really says that</button>
+                <button type="button" class="mtest-opt" data-key="c">Ask the chatbot if it's sure, and use it if it says yes</button>
+                <button type="button" class="mtest-opt" data-key="d">Change a few words so it looks like yours</button>
+              </div>
+            </div>
+            <div class="mtest-q" data-answer="c">
+              <p class="mtest-prompt">5. Which prompt will get the most useful answer?</p>
+              <div class="mtest-opts">
+                <button type="button" class="mtest-opt" data-key="a">fractions</button>
+                <button type="button" class="mtest-opt" data-key="b">Do my fractions homework</button>
+                <button type="button" class="mtest-opt" data-key="c">I'm in Year 7. Explain how to add fractions with one worked example, then give me 2 to try.</button>
+                <button type="button" class="mtest-opt" data-key="d">Tell me stuff about maths</button>
+              </div>
+            </div>
+            <div class="mtest-q" data-answer="a">
+              <p class="mtest-prompt">6. Why can an AI tool be <strong>biased</strong>?</p>
+              <div class="mtest-opts">
+                <button type="button" class="mtest-opt" data-key="a">It learned from things people made, and those can contain unfair patterns</button>
+                <button type="button" class="mtest-opt" data-key="b">It has its own opinions and feelings</button>
+                <button type="button" class="mtest-opt" data-key="c">Its programmers typed in every unfair answer</button>
+                <button type="button" class="mtest-opt" data-key="d">It can't be biased, because computers are always fair</button>
+              </div>
+            </div>
+            <div class="mtest-q" data-answer="b">
+              <p class="mtest-prompt">7. Which is the honest way to use AI on a school task (where your teacher allows it)?</p>
+              <div class="mtest-opts">
+                <button type="button" class="mtest-opt" data-key="a">Hand in what it writes and keep quiet about it</button>
+                <button type="button" class="mtest-opt" data-key="b">Use it to understand the topic, write your own work, and say how you used it</button>
+                <button type="button" class="mtest-opt" data-key="c">Let it write the work, then swap some words around</button>
+                <button type="button" class="mtest-opt" data-key="d">Use it only for the hard questions on a test</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="glossary">
+          <h2>Glossary</h2>
+          <dl class="glossary">
+            <dt>Artificial intelligence (AI)</dt><dd>Computer programs that do jobs we used to think needed a human brain, like writing, drawing or recognising faces.</dd>
+            <dt>Training data</dt><dd>The huge pile of examples an AI learns its patterns from.</dd>
+            <dt>Large language model</dt><dd>The kind of AI inside a chatbot: it writes by predicting the next word, over and over.</dd>
+            <dt>Chatbot</dt><dd>An AI tool you talk to by typing, that writes replies.</dd>
+            <dt>Prompt</dt><dd>What you type to tell an AI tool what you want.</dd>
+            <dt>Hallucination</dt><dd>When an AI confidently gives information that is made up or wrong.</dd>
+            <dt>Bias</dt><dd>When an AI repeats unfair patterns it picked up from its training data.</dd>
+            <dt>Deepfake</dt><dd>A fake photo, video or voice recording of a real person, made with AI.</dd>
+          </dl>
+        </section>
+
+        <div class="lesson-nav">
+          <a href="/modules/" class="btn btn-ghost"><span class="arrow back" aria-hidden="true"></span>All modules</a>
+          <a href="/topics/terminal/" class="btn btn-primary">Next: The Terminal <span class="arrow" aria-hidden="true"></span></a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- include: footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; Hallam IT Basics &middot; For Years 7-10 computing classes. &middot; <a class="footer-link" href="https://pyweb.qmarkapp.com/" target="_blank" rel="noopener">PyWebLib</a></p>
+    </div>
+  </footer>
+  <!-- /include -->
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="/supabase-config.js"></script>
+  <script src="/app.js"></script>
+  <script src="/avatars.js"></script>
+  <script src="/lesson-steps.js"></script>
+  <script src="/hw-status.js"></script>
+  <script src="/xp.js"></script>
+  <script src="/xp-fx.js"></script>
+  <script src="/module-badges.js"></script>
+  <script src="/systems.js"></script>
+  <script src="/ai.js"></script>
+  <script src="/shortanswer.js"></script>
+  <script src="/moduletest.js"></script>
+</body>
+</html>
