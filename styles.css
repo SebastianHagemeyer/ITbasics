@@ -57,7 +57,12 @@
 
 html { scroll-behavior: smooth; }
 
+/* The footer sits at the bottom of the window even on a short page: body is
+   a column, main takes the spare height. Nothing else on body may shrink. */
 body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   margin: 0;
   font-family: "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Marker Felt",
     system-ui, sans-serif;
@@ -66,6 +71,9 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
+
+body > * { flex-shrink: 0; }
+body > main { flex-grow: 1; }
 
 img { max-width: 100%; display: block; }
 
@@ -236,7 +244,7 @@ img { max-width: 100%; display: block; }
 }
 
 .code-preview {
-  margin: 24px 0 0;
+  margin: 16px 0 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.92rem;
   color: var(--code-text);
@@ -244,31 +252,42 @@ img { max-width: 100%; display: block; }
   overflow-x: auto;
 }
 
-/* Home hero: the program's output under the code. Pure black in both themes
-   on purpose: it is a terminal window, its own instrument, like Screen Lab. */
+/* Home hero: the code card, and under it the output in its own card at the
+   same width. The output is pure black in both themes on purpose: it is a
+   terminal window, its own instrument, like Screen Lab. */
+.hero-file {
+  display: flex;
+  margin: -20px -22px 0;
+  padding: 0 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.hero-file-tab {
+  padding: 10px 12px 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  color: var(--code-text);
+  border-bottom: 2px solid var(--accent);
+}
 .hero-term {
-  margin-top: 18px;
+  margin-top: 14px;
   background: #000;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
   overflow: hidden;
 }
 .hero-term-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 6px 10px 6px 14px;
+  padding: 10px 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase;
+  font-size: 0.82rem;
   color: #9aa0b8;
 }
-.hero-term-run {
-  font: inherit; text-transform: none; letter-spacing: 0; cursor: pointer;
-  color: #e6e7ef; background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px; padding: 3px 10px;
-}
-.hero-term-run:hover { background: rgba(255, 255, 255, 0.16); }
+/* Exactly three lines tall, the most the program prints, so the card never
+   changes height as the lines appear (or when the year is under 7). */
 .hero-term-out {
-  margin: 0; padding: 12px 14px; min-height: 4.9em;
+  margin: 0; padding: 12px 16px;
+  box-sizing: content-box; height: 4.8em; overflow: hidden;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.92rem; line-height: 1.6; color: #e6e7ef; white-space: pre;
 }
