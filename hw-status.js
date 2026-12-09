@@ -40,7 +40,7 @@
   var SECTIONS = {
     coding:    "Coding",
     computers: "How computers work",
-    prevet:    "Pre-VET IT (Year 10)",
+    prevet:    "Pre-VET IT",
     advanced:  "Advanced",
     legacy:    "Legacy pages"
   };
