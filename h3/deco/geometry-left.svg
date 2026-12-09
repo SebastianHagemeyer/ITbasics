@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -110 420 1110" width="420" height="1110">
+  <!-- H3 background art. Made by build-deco.js: edit that, not this file. -->
+  <defs>
+    <style>
+      .t  { font-family: Georgia, "Times New Roman", serif; }
+      .i  { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+      .m  { font-family: Consolas, "Courier New", monospace; }
+      .dv { font-family: "Nirmala UI", "Noto Sans Devanagari", "Mangal", serif; }
+      .ar { font-family: "Segoe UI", "Noto Naskh Arabic", "Arial", serif; }
+      .cap { font-family: Georgia, serif; font-size: 13px; letter-spacing: 1px; }
+      .ln { fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .thin { fill: none; stroke: #000; stroke-width: 1.2; }
+      .dash { fill: none; stroke: #000; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .fill { fill: #000; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <g opacity="0.9">
+    <text class="cap" x="30" y="30" font-size="15">PARALLEL LINES</text>
+    <path class="ln" d="M30 110 H360 M30 230 H360"/>
+    <path class="ln" d="M150 300 L270 40"/>
+    <path class="thin" d="M226 110 a26 26 0 0 0 -13 -23"/>
+    <path class="thin" d="M171 230 a26 26 0 0 0 -13 -23"/>
+    <text class="i" x="232" y="96" font-size="18">a</text>
+    <text class="i" x="178" y="216" font-size="18">b</text>
+    <text class="i" x="30" y="340" font-size="26">a = b (corresponding)</text>
+  </g>
+  <g opacity="0.8">
+    <text class="cap" x="30" y="450" font-size="15">ANGLES IN A TRIANGLE</text>
+    <path class="ln" d="M50 640 L190 480 L330 640 Z"/>
+    <path class="thin" d="M80 640 a30 30 0 0 0 -11 -22 M300 640 a30 30 0 0 1 11 -22 M176 497 a24 24 0 0 0 28 0"/>
+    <text class="i" x="30" y="700" font-size="26">a + b + c = 180°</text>
+  </g>
+  <g opacity="0.7">
+    <text class="cap" x="30" y="800" font-size="15">REFLECTION</text>
+    <path class="dash" d="M190 820 V960"/>
+    <path class="ln" d="M60 850 L150 850 L150 930 Z"/>
+    <path class="ln" d="M320 850 L230 850 L230 930 Z"/>
+  </g>
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -110 420 1110" width="420" height="1110">
+  <!-- H3 background art. Made by build-deco.js: edit that, not this file. -->
+  <defs>
+    <style>
+      .t  { font-family: Georgia, "Times New Roman", serif; }
+      .i  { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+      .m  { font-family: Consolas, "Courier New", monospace; }
+      .dv { font-family: "Nirmala UI", "Noto Sans Devanagari", "Mangal", serif; }
+      .ar { font-family: "Segoe UI", "Noto Naskh Arabic", "Arial", serif; }
+      .cap { font-family: Georgia, serif; font-size: 13px; letter-spacing: 1px; }
+      .ln { fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .thin { fill: none; stroke: #000; stroke-width: 1.2; }
+      .dash { fill: none; stroke: #000; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .fill { fill: #000; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <g opacity="0.95">
+    <text class="cap" x="30" y="26" font-size="15">WHERE OUR DIGITS CAME FROM</text>
+    <rect class="thin" x="105" y="44" width="150" height="46" rx="3"/>
+    <path class="ln" d="M123 66 h26 M165 60 h26 M165 72 h26 M207 56 h26 M207 66 h26 M207 76 h26"/>
+    <text class="cap" x="180" y="108" font-size="13" text-anchor="middle">BRAHMI: 1, 2, 3</text>
+    <path class="ln" d="M180 116 L180 146" marker-end="url(#arr)"/>
+    <rect class="thin" x="30" y="156" width="300" height="46" rx="3"/>
+    <path class="thin" d="M180 160 L180 198"/>
+    <text class="dv" x="44" y="190" font-size="28">१ २ ३ ४ ५</text>
+    <text class="dv" x="192" y="190" font-size="28">६ ७ ८ ९ ०</text>
+    <text class="cap" x="180" y="220" font-size="13" text-anchor="middle">INDIAN</text>
+    <path class="ln" d="M180 228 L180 258" marker-end="url(#arr)"/>
+    <rect class="thin" x="30" y="268" width="300" height="46" rx="3"/>
+    <path class="thin" d="M180 272 L180 310"/>
+    <text class="ar" x="44" y="302" font-size="28" direction="ltr" unicode-bidi="bidi-override">١ ٢ ٣ ٤ ٥</text>
+    <text class="ar" x="192" y="302" font-size="28" direction="ltr" unicode-bidi="bidi-override">٦ ٧ ٨ ٩ ٠</text>
+    <text class="cap" x="180" y="332" font-size="13" text-anchor="middle">EAST ARABIC</text>
+    <path class="ln" d="M180 340 L180 370" marker-end="url(#arr)"/>
+    <rect class="thin" x="30" y="380" width="300" height="46" rx="3"/>
+    <path class="thin" d="M180 384 L180 422"/>
+    <text class="t" x="44" y="414" font-size="28">1 2 3 4 5</text>
+    <text class="t" x="192" y="414" font-size="28">6 7 8 9 0</text>
+    <text class="cap" x="180" y="444" font-size="13" text-anchor="middle">TODAY</text>
+  </g>
+  <g opacity="0.75">
+    <text class="i" x="30" y="560" font-size="22">The zero holds a place:</text>
+    <text class="t" x="30" y="610" font-size="40">405  ≠  45</text>
+    <text class="i" x="30" y="700" font-size="22">Ten digits make every number</text>
+    <text class="m" x="30" y="760" font-size="30">0 1 2 3 4 5 6 7 8 9</text>
+  </g>
+</svg>

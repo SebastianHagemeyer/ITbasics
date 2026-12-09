@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -110 420 1110" width="420" height="1110">
+  <!-- H3 background art. Made by build-deco.js: edit that, not this file. -->
+  <defs>
+    <style>
+      .t  { font-family: Georgia, "Times New Roman", serif; }
+      .i  { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+      .m  { font-family: Consolas, "Courier New", monospace; }
+      .dv { font-family: "Nirmala UI", "Noto Sans Devanagari", "Mangal", serif; }
+      .ar { font-family: "Segoe UI", "Noto Naskh Arabic", "Arial", serif; }
+      .cap { font-family: Georgia, serif; font-size: 13px; letter-spacing: 1px; }
+      .ln { fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .thin { fill: none; stroke: #000; stroke-width: 1.2; }
+      .dash { fill: none; stroke: #000; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .fill { fill: #000; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <g opacity="0.85">
+    <text class="cap" x="390" y="30" font-size="15" text-anchor="end">SUBSTITUTE</text>
+    <text class="i" x="390" y="80" font-size="28" text-anchor="end">if n = 4,</text>
+    <text class="i" x="390" y="124" font-size="28" text-anchor="end">3n + 1 = 13</text>
+  </g>
+  <g opacity="0.8">
+    <text class="cap" x="390" y="230" font-size="15" text-anchor="end">TABLE OF VALUES</text>
+    <rect class="thin" x="130" y="250" width="260" height="100"/>
+    <path class="thin" d="M130 300 h260 M182 250 v100 M234 250 v100 M286 250 v100 M338 250 v100"/>
+    <text class="i" x="156" y="284" font-size="20" text-anchor="middle">n</text>
+    <text class="i" x="156" y="334" font-size="20" text-anchor="middle">2n</text>
+    <text class="t" x="208" y="284" font-size="20" text-anchor="middle">1</text>
+    <text class="t" x="260" y="284" font-size="20" text-anchor="middle">2</text>
+    <text class="t" x="312" y="284" font-size="20" text-anchor="middle">3</text>
+    <text class="t" x="364" y="284" font-size="20" text-anchor="middle">4</text>
+    <text class="t" x="208" y="334" font-size="20" text-anchor="middle">2</text>
+    <text class="t" x="260" y="334" font-size="20" text-anchor="middle">4</text>
+    <text class="t" x="312" y="334" font-size="20" text-anchor="middle">6</text>
+    <text class="t" x="364" y="334" font-size="20" text-anchor="middle">8</text>
+  </g>
+  <g opacity="0.7">
+    <text class="i" x="390" y="480" font-size="30" text-anchor="end">(x + 2)(x + 3)</text>
+    <text class="i" x="390" y="530" font-size="28" text-anchor="end">= x² + 5x + 6</text>
+    <text class="i" x="390" y="660" font-size="30" text-anchor="end">ab ÷ b = a</text>
+    <text class="t" x="390" y="780" font-size="30" text-anchor="end">(2³)² = 2⁶</text>
+    <text class="i" x="390" y="880" font-size="28" text-anchor="end">x⁰ = 1</text>
+  </g>
+</svg>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -110 420 1110" width="420" height="1110">
+  <!-- H3 background art. Made by build-deco.js: edit that, not this file. -->
+  <defs>
+    <style>
+      .t  { font-family: Georgia, "Times New Roman", serif; }
+      .i  { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+      .m  { font-family: Consolas, "Courier New", monospace; }
+      .dv { font-family: "Nirmala UI", "Noto Sans Devanagari", "Mangal", serif; }
+      .ar { font-family: "Segoe UI", "Noto Naskh Arabic", "Arial", serif; }
+      .cap { font-family: Georgia, serif; font-size: 13px; letter-spacing: 1px; }
+      .ln { fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .thin { fill: none; stroke: #000; stroke-width: 1.2; }
+      .dash { fill: none; stroke: #000; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .fill { fill: #000; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <g opacity="0.9">
+    <text class="cap" x="30" y="30" font-size="15">EGYPTIAN</text>
+    <path class="ln" d="M40 50 v34"/>
+    <text class="t" x="34" y="112" font-size="18">1</text>
+    <path class="ln" d="M80 84 v-18 a12 12 0 0 1 24 0 v18"/>
+    <text class="t" x="84" y="112" font-size="18">10</text>
+    <path class="ln" d="M142 84 v-14 a10 10 0 1 1 10 -10 a6 6 0 1 1 -6 -6"/>
+    <text class="t" x="132" y="112" font-size="18">100</text>
+    <text class="cap" x="30" y="170" font-size="15">1 + 1 + 10 + 10 + 10 + 100 = 132</text>
+    <path class="ln" d="M42 224 v-14 a10 10 0 1 1 10 -10 a6 6 0 1 1 -6 -6"/>
+    <path class="ln" d="M80 224 v-18 a12 12 0 0 1 24 0 v18"/>
+    <path class="ln" d="M112 224 v-18 a12 12 0 0 1 24 0 v18"/>
+    <path class="ln" d="M144 224 v-18 a12 12 0 0 1 24 0 v18"/>
+    <path class="ln" d="M184 190 v34"/>
+    <path class="ln" d="M198 190 v34"/>
+  </g>
+  <g opacity="0.8">
+    <text class="cap" x="30" y="330" font-size="15">BABYLONIAN</text>
+    <path class="fill" d="M40 350 l12 0 l-6 10 z"/>
+    <path class="ln" d="M46 358 v26"/>
+    <text class="t" x="36" y="410" font-size="18">1</text>
+    <path class="ln" d="M104 352 l-14 10 l14 10"/>
+    <path class="thin" d="M104 352 v20"/>
+    <text class="t" x="92" y="410" font-size="18">10</text>
+    <path class="ln" d="M164 352 l-14 10 l14 10"/>
+    <path class="thin" d="M164 352 v20"/>
+    <path class="ln" d="M186 352 l-14 10 l14 10"/>
+    <path class="thin" d="M186 352 v20"/>
+    <path class="fill" d="M200 350 l12 0 l-6 10 z"/>
+    <path class="ln" d="M206 358 v26"/>
+    <path class="fill" d="M216 350 l12 0 l-6 10 z"/>
+    <path class="ln" d="M222 358 v26"/>
+    <path class="fill" d="M232 350 l12 0 l-6 10 z"/>
+    <path class="ln" d="M238 358 v26"/>
+    <text class="t" x="152" y="410" font-size="18">23</text>
+  </g>
+  <g opacity="0.75">
+    <text class="cap" x="30" y="500" font-size="15">MAYAN</text>
+    <circle class="fill" cx="44" cy="540" r="5"/>
+    <text class="t" x="38" y="580" font-size="18">1</text>
+    <rect class="fill" x="80" y="536" width="46" height="9" rx="3"/>
+    <text class="t" x="96" y="580" font-size="18">5</text>
+    <circle class="fill" cx="164" cy="524" r="5"/>
+    <circle class="fill" cx="180" cy="524" r="5"/>
+    <rect class="fill" x="150" y="536" width="46" height="9" rx="3"/>
+    <rect class="fill" x="150" y="552" width="46" height="9" rx="3"/>
+    <text class="t" x="162" y="600" font-size="18">12</text>
+    <path class="ln" d="M240 548 q20 -22 40 0 q-20 22 -40 0 z"/>
+    <text class="t" x="250" y="590" font-size="18">0</text>
+  </g>
+  <g opacity="0.7">
+    <text class="cap" x="30" y="720" font-size="15">ROMAN</text>
+    <text class="t" x="30" y="770" font-size="34">MCMLXXXIV</text>
+    <text class="t" x="30" y="810" font-size="22">= 1000 + 900 + 80 + 4</text>
+    <text class="t" x="30" y="900" font-size="26">I  V  X  L  C  D  M</text>
+  </g>
+</svg>

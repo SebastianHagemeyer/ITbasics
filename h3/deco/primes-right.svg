@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -110 420 1110" width="420" height="1110">
+  <!-- H3 background art. Made by build-deco.js: edit that, not this file. -->
+  <defs>
+    <style>
+      .t  { font-family: Georgia, "Times New Roman", serif; }
+      .i  { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+      .m  { font-family: Consolas, "Courier New", monospace; }
+      .dv { font-family: "Nirmala UI", "Noto Sans Devanagari", "Mangal", serif; }
+      .ar { font-family: "Segoe UI", "Noto Naskh Arabic", "Arial", serif; }
+      .cap { font-family: Georgia, serif; font-size: 13px; letter-spacing: 1px; }
+      .ln { fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .thin { fill: none; stroke: #000; stroke-width: 1.2; }
+      .dash { fill: none; stroke: #000; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .fill { fill: #000; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <g opacity="0.85">
+    <text class="cap" x="390" y="30" font-size="15" text-anchor="end">FACTORS</text>
+    <circle class="ln" cx="220" cy="160" r="90"/>
+    <circle class="ln" cx="320" cy="160" r="90"/>
+    <text class="t" x="175" y="140" font-size="20" text-anchor="middle">12</text>
+    <text class="t" x="175" y="190" font-size="20" text-anchor="middle">4</text>
+    <text class="t" x="270" y="145" font-size="20" text-anchor="middle">1 2</text>
+    <text class="t" x="270" y="185" font-size="20" text-anchor="middle">3 6</text>
+    <text class="t" x="360" y="140" font-size="20" text-anchor="middle">9</text>
+    <text class="t" x="360" y="190" font-size="20" text-anchor="middle">18</text>
+    <text class="cap" x="170" y="280" font-size="14" text-anchor="middle">OF 12</text>
+    <text class="cap" x="370" y="280" font-size="14" text-anchor="middle">OF 18</text>
+  </g>
+  <g opacity="0.8">
+    <text class="t" x="390" y="380" font-size="26" text-anchor="end">HCF(12, 18) = 6</text>
+    <text class="t" x="390" y="430" font-size="26" text-anchor="end">LCM(4, 6) = 12</text>
+    <text class="cap" x="390" y="540" font-size="15" text-anchor="end">DIVISIBLE BY 3?</text>
+    <text class="i" x="390" y="580" font-size="24" text-anchor="end">add the digits</text>
+    <text class="t" x="390" y="620" font-size="26" text-anchor="end">471: 4 + 7 + 1 = 12</text>
+  </g>
+  <g opacity="0.65">
+    <text class="t" x="390" y="760" font-size="34" text-anchor="end">10⁶</text>
+    <text class="t" x="390" y="800" font-size="22" text-anchor="end">= 1 000 000</text>
+    <text class="t" x="390" y="880" font-size="26" text-anchor="end">√49 = 7</text>
+  </g>
+</svg>

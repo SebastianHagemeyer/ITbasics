@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -110 420 1110" width="420" height="1110">
+  <!-- H3 background art. Made by build-deco.js: edit that, not this file. -->
+  <defs>
+    <style>
+      .t  { font-family: Georgia, "Times New Roman", serif; }
+      .i  { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+      .m  { font-family: Consolas, "Courier New", monospace; }
+      .dv { font-family: "Nirmala UI", "Noto Sans Devanagari", "Mangal", serif; }
+      .ar { font-family: "Segoe UI", "Noto Naskh Arabic", "Arial", serif; }
+      .cap { font-family: Georgia, serif; font-size: 13px; letter-spacing: 1px; }
+      .ln { fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .thin { fill: none; stroke: #000; stroke-width: 1.2; }
+      .dash { fill: none; stroke: #000; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .fill { fill: #000; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <g opacity="0.85">
+    <text class="cap" x="390" y="30" font-size="15" text-anchor="end">PROTRACTOR</text>
+    <path class="ln" d="M150 240 A120 120 0 0 1 390 240 Z"/>
+    <path class="thin" d="M150.0 240.0 L174.0 240.0"/>
+    <path class="thin" d="M151.8 219.2 L163.6 221.2"/>
+    <path class="thin" d="M157.2 199.0 L168.5 203.1"/>
+    <path class="thin" d="M166.1 180.0 L176.5 186.0"/>
+    <path class="thin" d="M178.1 162.9 L187.3 170.6"/>
+    <path class="thin" d="M192.9 148.1 L200.6 157.3"/>
+    <path class="thin" d="M210.0 136.1 L216.0 146.5"/>
+    <path class="thin" d="M229.0 127.2 L233.1 138.5"/>
+    <path class="thin" d="M249.2 121.8 L251.2 133.6"/>
+    <path class="thin" d="M270.0 120.0 L270.0 144.0"/>
+    <path class="thin" d="M290.8 121.8 L288.8 133.6"/>
+    <path class="thin" d="M311.0 127.2 L306.9 138.5"/>
+    <path class="thin" d="M330.0 136.1 L324.0 146.5"/>
+    <path class="thin" d="M347.1 148.1 L339.4 157.3"/>
+    <path class="thin" d="M361.9 162.9 L352.7 170.6"/>
+    <path class="thin" d="M373.9 180.0 L363.5 186.0"/>
+    <path class="thin" d="M382.8 199.0 L371.5 203.1"/>
+    <path class="thin" d="M388.2 219.2 L376.4 221.2"/>
+    <path class="thin" d="M390.0 240.0 L366.0 240.0"/>
+    <path class="ln" d="M270 240 L340 160"/>
+    <text class="t" x="300" y="222" font-size="16">50°</text>
+  </g>
+  <g opacity="0.8">
+    <text class="cap" x="390" y="360" font-size="15" text-anchor="end">HEXAGON</text>
+    <path class="ln" d="M240 400 L320 400 L360 470 L320 540 L240 540 L200 470 Z"/>
+    <text class="i" x="390" y="600" font-size="22" text-anchor="end">angles add to 720°</text>
+  </g>
+  <g opacity="0.7">
+    <text class="cap" x="390" y="700" font-size="15" text-anchor="end">NETWORK</text>
+    <path class="thin" d="M180 760 L300 730 L370 820 L260 900 L180 760 L370 820"/>
+    <circle class="fill" cx="180" cy="760" r="8"/>
+    <circle class="fill" cx="300" cy="730" r="8"/>
+    <circle class="fill" cx="370" cy="820" r="8"/>
+    <circle class="fill" cx="260" cy="900" r="8"/>
+    <text class="i" x="390" y="960" font-size="22" text-anchor="end">vertices and edges</text>
+  </g>
+</svg>

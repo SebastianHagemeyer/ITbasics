@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -110 420 1110" width="420" height="1110">
+  <!-- H3 background art. Made by build-deco.js: edit that, not this file. -->
+  <defs>
+    <style>
+      .t  { font-family: Georgia, "Times New Roman", serif; }
+      .i  { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+      .m  { font-family: Consolas, "Courier New", monospace; }
+      .dv { font-family: "Nirmala UI", "Noto Sans Devanagari", "Mangal", serif; }
+      .ar { font-family: "Segoe UI", "Noto Naskh Arabic", "Arial", serif; }
+      .cap { font-family: Georgia, serif; font-size: 13px; letter-spacing: 1px; }
+      .ln { fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .thin { fill: none; stroke: #000; stroke-width: 1.2; }
+      .dash { fill: none; stroke: #000; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .fill { fill: #000; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <g opacity="0.85">
+    <text class="cap" x="390" y="30" font-size="15" text-anchor="end">TABLE OF VALUES</text>
+    <rect class="thin" x="110" y="50" width="280" height="100"/>
+    <path class="thin" d="M110 100 h280 M166 50 v100 M222 50 v100 M278 50 v100 M334 50 v100"/>
+    <text class="i" x="138" y="84" font-size="20" text-anchor="middle">x</text>
+    <text class="i" x="138" y="134" font-size="20" text-anchor="middle">y</text>
+    <text class="t" x="194" y="84" font-size="20" text-anchor="middle">0</text>
+    <text class="t" x="250" y="84" font-size="20" text-anchor="middle">1</text>
+    <text class="t" x="306" y="84" font-size="20" text-anchor="middle">2</text>
+    <text class="t" x="362" y="84" font-size="20" text-anchor="middle">3</text>
+    <text class="t" x="194" y="134" font-size="20" text-anchor="middle">1</text>
+    <text class="t" x="250" y="134" font-size="20" text-anchor="middle">3</text>
+    <text class="t" x="306" y="134" font-size="20" text-anchor="middle">5</text>
+    <text class="t" x="362" y="134" font-size="20" text-anchor="middle">7</text>
+  </g>
+  <g opacity="0.8">
+    <text class="cap" x="390" y="260" font-size="15" text-anchor="end">PLOTTING POINTS</text>
+    <path class="ln" d="M100 520 L380 520" marker-end="url(#arr)"/>
+    <path class="ln" d="M240 593.3333333333334 L240 300" marker-end="url(#arr)"/>
+    <circle class="fill" cx="160" cy="560" r="6"/>
+    <circle class="fill" cx="200" cy="480" r="6"/>
+    <circle class="fill" cx="280" cy="440" r="6"/>
+    <circle class="fill" cx="320" cy="360" r="6"/>
+    <text class="t" x="330" y="352" font-size="16">(2, 4)</text>
+  </g>
+  <g opacity="0.65">
+    <text class="i" x="390" y="700" font-size="26" text-anchor="end">x-intercept: y = 0</text>
+    <text class="i" x="390" y="750" font-size="26" text-anchor="end">y-intercept: x = 0</text>
+    <text class="i" x="390" y="860" font-size="26" text-anchor="end">distance-time graph</text>
+    <path class="ln" d="M200 960 L260 900 L320 900 L390 940"/>
+  </g>
+</svg>
