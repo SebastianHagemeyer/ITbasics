@@ -1180,6 +1180,7 @@
   function route() {
     const h = location.hash.replace(/^#/, '');
     const view = h === 'teacher' ? 'teacher' : 'home';
+    document.body.dataset.view = view; // h3.css hides the background art on the teacher grid
     document.querySelectorAll('nav a').forEach(a => a.setAttribute('aria-current', a.dataset.view === view ? 'page' : 'false'));
     // A link into a year that is not loaded yet (#set-y8-2c) loads it first.
     const needYear = h === 'teacher' ? null : yearOfSetId(h.replace(/^(set|chapter)-/, ''));

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1180 -110 420 1110" width="420" height="1110">
+  <!-- H3 background art, right edge (deco-left.svg and deco-right.svg are a
+       pair). Used as a MASK by h3.css, so only the shapes and their opacity
+       matter: the colour comes from the deco token there, which follows light
+       and dark. Original drawing: our digits and where they came from (Indian
+       and Arabic numerals), other number systems, and formulas and sketches
+       from the Year 7 to 10 course. The viewBox starts above 0 to leave room
+       for the masthead. -->
+  <defs>
+    <style>
+      .t  { font-family: Georgia, "Times New Roman", serif; }
+      .i  { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+      .m  { font-family: Consolas, "Courier New", monospace; }
+      .dv { font-family: "Nirmala UI", "Noto Sans Devanagari", "Mangal", serif; }
+      .ar { font-family: "Segoe UI", "Noto Naskh Arabic", "Arial", serif; }
+      .zh { font-family: "Microsoft YaHei", "Noto Sans CJK SC", "SimSun", serif; }
+      .cap { font-family: Georgia, serif; font-size: 13px; letter-spacing: 1px; }
+      .ln { fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .thin { fill: none; stroke: #000; stroke-width: 1.2; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000"/>
+    </marker>
+  </defs>
+
+  <!-- top right: graph of a parabola -->
+  <g opacity="0.9">
+    <path class="ln" d="M1280 300 L1560 300" marker-end="url(#arr)"/>
+    <path class="ln" d="M1420 330 L1420 60" marker-end="url(#arr)"/>
+    <path class="thin" d="M1300 300 h0 M1340 296 v8 M1380 296 v8 M1460 296 v8 M1500 296 v8 M1540 296 v8 M1416 260 h8 M1416 220 h8 M1416 180 h8 M1416 140 h8 M1416 100 h8"/>
+    <path class="ln" d="M1330 90 Q1420 470 1510 90"/>
+    <text class="i" x="1460" y="80" font-size="26">y = x²</text>
+    <text class="i" x="1544" y="326" font-size="22">x</text>
+    <text class="i" x="1430" y="70" font-size="22">y</text>
+  </g>
+
+  <!-- right: circle -->
+  <g opacity="0.85">
+    <circle class="ln" cx="1440" cy="500" r="80"/>
+    <path class="ln" d="M1440 500 L1520 500"/>
+    <circle cx="1440" cy="500" r="4" fill="#000"/>
+    <text class="i" x="1472" y="490" font-size="24">r</text>
+    <text class="i" x="1360" y="630" font-size="32">A = πr²</text>
+    <text class="t" x="1300" y="680" font-size="26">π ≈ 3.14159…</text>
+  </g>
+
+  <!-- right: Chinese numerals and the Fibonacci numbers -->
+  <g opacity="0.7">
+    <text class="zh" x="1290" y="760" font-size="30">一 二 三 四 五</text>
+    <text class="zh" x="1290" y="804" font-size="30">六 七 八 九 十</text>
+    <text class="m" x="1260" y="870" font-size="24">1, 1, 2, 3, 5, 8, 13, 21…</text>
+    <text class="i" x="1300" y="940" font-size="30">y = mx + c</text>
+  </g>
+
+
+</svg>

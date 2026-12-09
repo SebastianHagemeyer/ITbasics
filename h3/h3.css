@@ -31,6 +31,7 @@
      green itself is too pale to read on white. */
   --h3-green: #0c9447;
   --h3-glow: transparent;
+  --deco: rgba(11, 34, 64, 0.2);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -38,11 +39,34 @@
   --grid: rgba(120, 155, 255, 0.07); --accent: #9db8ec; --accent-ink: #0b1626; --accent-soft: #1d2c48; --brand-red: #e0445e;
   --good: #5fd09a; --good-soft: #16352a; --bad: #ff8a80; --bad-soft: #3d1f22; --warn: #f2c25b; --warn-soft: #3a2f14;
   --note: #4cc985; --note-fold: #12321f; --note-soft: #16352a; --h3-green: #3ff58a; --h3-glow: rgba(63, 245, 138, 0.45);
+  --deco: rgba(157, 184, 236, 0.17);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body { background: var(--paper); color: var(--ink); font: 17px/1.55 var(--f-body); }
+
+/* Background art (deco-left.svg, deco-right.svg): maths drawn faintly down
+   both edges of the window, each piece as tall as the window, fading into
+   the plain page towards the middle so it never sits behind a question. The
+   SVGs are masks, so their colour is --deco and it follows light and dark.
+   ::before is the art; ::after is the fade, a wash of the page colour that
+   is solid in the middle and clear at the edges. Fixed, so it stays put
+   while the questions scroll over it. Not on the teacher view (a wide grid)
+   or on narrow screens, where there are no edges to fill. */
+body::before, body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+}
+body::before {
+  background-color: var(--deco);
+  -webkit-mask: url("/h3/deco-left.svg") left top / auto 100% no-repeat, url("/h3/deco-right.svg") right top / auto 100% no-repeat;
+  mask: url("/h3/deco-left.svg") left top / auto 100% no-repeat, url("/h3/deco-right.svg") right top / auto 100% no-repeat;
+}
+body::after {
+  background: radial-gradient(ellipse 680px 130% at 50% 50%, var(--paper) 58%, transparent 100%);
+}
+body[data-view="teacher"]::before, body[data-view="teacher"]::after { display: none; }
+@media (max-width: 900px) { body::before, body::after { display: none; } }
 h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.15; }
 button, input { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }

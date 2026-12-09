@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -110 420 1110" width="420" height="1110">
+  <!-- H3 background art, left edge (deco-left.svg and deco-right.svg are a
+       pair). Used as a MASK by h3.css, so only the shapes and their opacity
+       matter: the colour comes from the deco token there, which follows light
+       and dark. Original drawing: our digits and where they came from (Indian
+       and Arabic numerals), other number systems, and formulas and sketches
+       from the Year 7 to 10 course. The viewBox starts above 0 to leave room
+       for the masthead. -->
+  <defs>
+    <style>
+      .t  { font-family: Georgia, "Times New Roman", serif; }
+      .i  { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+      .m  { font-family: Consolas, "Courier New", monospace; }
+      .dv { font-family: "Nirmala UI", "Noto Sans Devanagari", "Mangal", serif; }
+      .ar { font-family: "Segoe UI", "Noto Naskh Arabic", "Arial", serif; }
+      .zh { font-family: "Microsoft YaHei", "Noto Sans CJK SC", "SimSun", serif; }
+      .cap { font-family: Georgia, serif; font-size: 13px; letter-spacing: 1px; }
+      .ln { fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .thin { fill: none; stroke: #000; stroke-width: 1.2; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000"/>
+    </marker>
+  </defs>
+
+  <!-- top left: where our digits came from -->
+  <g opacity="0.95">
+    <rect class="thin" x="40" y="40" width="300" height="46" rx="3"/>
+    <line class="thin" x1="190" y1="44" x2="190" y2="82"/>
+    <text class="dv" x="52" y="74" font-size="28">१ २ ३ ४ ५</text>
+    <text class="dv" x="200" y="74" font-size="28">६ ७ ८ ९ ०</text>
+    <text class="cap" x="190" y="104" text-anchor="middle">INDIAN (DEVANAGARI)</text>
+    <line class="ln" x1="190" y1="114" x2="190" y2="146" marker-end="url(#arr)"/>
+    <rect class="thin" x="40" y="152" width="300" height="46" rx="3"/>
+    <line class="thin" x1="190" y1="156" x2="190" y2="194"/>
+    <text class="ar" x="56" y="186" font-size="28" direction="ltr" unicode-bidi="bidi-override">١ ٢ ٣ ٤ ٥</text>
+    <text class="ar" x="204" y="186" font-size="28" direction="ltr" unicode-bidi="bidi-override">٦ ٧ ٨ ٩ ٠</text>
+    <text class="cap" x="190" y="216" text-anchor="middle">EAST ARABIC</text>
+    <line class="ln" x1="190" y1="226" x2="190" y2="258" marker-end="url(#arr)"/>
+    <rect class="thin" x="40" y="264" width="300" height="46" rx="3"/>
+    <line class="thin" x1="190" y1="268" x2="190" y2="306"/>
+    <text class="t" x="56" y="298" font-size="28">1 2 3 4 5</text>
+    <text class="t" x="204" y="298" font-size="28">6 7 8 9 0</text>
+    <text class="cap" x="190" y="328" text-anchor="middle">TODAY</text>
+  </g>
+
+  <!-- left: Pythagoras -->
+  <g opacity="0.85">
+    <path class="ln" d="M60 600 L60 440 L250 600 Z"/>
+    <path class="ln" d="M60 578 L82 578 L82 600"/>
+    <text class="i" x="34" y="526" font-size="26">a</text>
+    <text class="i" x="146" y="630" font-size="26">b</text>
+    <text class="i" x="166" y="508" font-size="26">c</text>
+    <text class="i" x="40" y="680" font-size="34">a² + b² = c²</text>
+  </g>
+
+  <!-- left: tally marks and Roman numerals -->
+  <g opacity="0.7">
+    <path class="ln" d="M60 760v56M76 760v56M92 760v56M108 760v56M50 806l70 -36"/>
+    <path class="ln" d="M150 760v56M166 760v56M182 760v56"/>
+    <text class="t" x="230" y="806" font-size="30">VIII</text>
+    <text class="t" x="44" y="880" font-size="26">I  II  III  IV  V  X  L  C</text>
+    <text class="t" x="44" y="940" font-size="34">MMXXVI</text>
+  </g>
+
+  <!-- left middle: fractions -->
+  <g opacity="0.65">
+    <text class="t" x="250" y="380" font-size="30">½ + ¼ = ¾</text>
+    <circle class="ln" cx="310" cy="440" r="34"/>
+    <path class="ln" d="M310 406 L310 474 M310 440 L344 440"/>
+  </g>
+
+
+</svg>
