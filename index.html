@@ -180,7 +180,9 @@
             <a href="/freeplay/" class="btn btn-ghost">Play Freeplay</a>
           </div>
         </div>
-        <div class="hero-art">
+        <div class="hero-side">
+          <div class="hero-art">
+          <div class="hero-file" aria-hidden="true"><span class="hero-file-tab">hello.py</span></div>
           <pre class="code-preview" aria-hidden="true"><span class="c-comment"># Your first program</span>
 <span class="c-keyword">print</span>(<span class="c-string">"Hello, Hallam!"</span>)
 
@@ -191,12 +193,13 @@ year <span class="c-op">=</span> random.randint(<span class="c-num">1</span>, <s
 <span class="c-comment"># A quick decision</span>
 <span class="c-keyword">if</span> year <span class="c-op">&gt;=</span> <span class="c-num">7</span>:
     <span class="c-keyword">print</span>(<span class="c-string">"You can code."</span>)</pre>
+          </div>
           <!-- The program above, "run" in plain JavaScript on every visit: a new
                random year each time, and "You can code." only when it is 7 or
                more. No Python is loaded, so the home page stays quick. -->
           <div class="hero-term">
             <div class="hero-term-bar">
-              <span>Output</span>
+              <span>&gt; python hello.py</span>
               <button type="button" class="hero-term-run" id="hero-run">Run again</button>
             </div>
             <pre class="hero-term-out" id="hero-out">Hello, Hallam!
