@@ -106,7 +106,13 @@
     </section>
 
     <div class="container section">
-      <div class="card-grid">
+      <!-- Every module card sits in the block for its section in the module
+           list (hw-status.js). node build.js --check fails if one is missing
+           or in the wrong block. -->
+      <details class="advanced-block module-block" data-section="coding" data-remember="coding" open>
+        <summary>Coding</summary>
+        <p class="advanced-note">Plan a program, then build it in Python: variables, text, decisions, loops and libraries.</p>
+        <div class="card-grid">
         <a class="card" href="/topics/pseudocode/">
           <div class="card-icon" style="--accent: #ffbe0b;">&#9670;</div>
           <h3>Pseudocode &amp; Flowcharts</h3>
@@ -143,6 +149,19 @@
           <p>Python Lesson 4: repeat yourself the smart way with <code>for</code> and <code>while</code> loops. A quick check plus two live coding tasks.</p>
           <span class="card-link">Open the module <span class="arrow" aria-hidden="true"></span></span>
         </a>
+        <a class="card" href="/topics/libraries/">
+          <div class="card-icon" style="--accent: #2ec4b6;">lib</div>
+          <h3>Libraries &amp; import</h3>
+          <p>What <code>import</code> does, the famous <code>pygame</code> library, and the browser game library we built here. A full game reference you can try in the Sandbox.</p>
+          <span class="card-link">Open the module <span class="arrow" aria-hidden="true"></span></span>
+        </a>
+        </div>
+      </details>
+
+      <details class="advanced-block module-block" data-section="computers" data-remember="computers" open>
+        <summary>How computers work</summary>
+        <p class="advanced-note">What is inside the machine, how it turns everything into numbers, and how it talks to the rest of the internet safely.</p>
+        <div class="card-grid">
         <a class="card" href="/topics/os/">
           <div class="card-icon" style="--accent: #7c5cff;">1</div>
           <h3>Computer Skills</h3>
@@ -173,19 +192,14 @@
           <p>Packets, domains, HTTP/HTTPS, hosting and the cloud, plus a phishing-spotter game to stay safe online.</p>
           <span class="card-link">Open the module <span class="arrow" aria-hidden="true"></span></span>
         </a>
-        <a class="card" href="/topics/libraries/">
-          <div class="card-icon" style="--accent: #2ec4b6;">lib</div>
-          <h3>Libraries &amp; import</h3>
-          <p>What <code>import</code> does, the famous <code>pygame</code> library, and the browser game library we built here. A full game reference you can try in the Sandbox.</p>
-          <span class="card-link">Open the module <span class="arrow" aria-hidden="true"></span></span>
-        </a>
-      </div>
+        </div>
+      </details>
 
       <!-- Open in the markup, so no script, no session or an unknown year all
            leave it showing. The script below closes it only for a student whose
            year is known and below 10. -->
-      <details class="advanced-block prevet-block" id="prevet" open>
-        <summary>Pre-VET IT (Year 10)</summary>
+      <details class="advanced-block prevet-block" id="prevet" data-section="prevet" data-remember="prevet" open>
+        <summary>Pre-VET IT</summary>
         <p class="advanced-note">The everyday computer skills a VET or VCE IT course expects you to walk in with: Excel, Word, file management and cyber security. Learn it here, then prove it in the real program.</p>
         <div class="card-grid">
         <a class="card" href="/topics/binary-excel/">
@@ -215,7 +229,7 @@
         </div>
       </details>
 
-      <details class="advanced-block">
+      <details class="advanced-block" data-section="advanced" data-remember="advanced">
         <summary>Advanced</summary>
         <p class="advanced-note">Optional, and not part of the main run. Open this when the basics feel comfortable, or when you are planning a project of your own.</p>
         <div class="card-grid">
@@ -240,7 +254,7 @@
         </div>
       </details>
 
-      <details class="advanced-block tools-block">
+      <details class="advanced-block tools-block" data-remember="tools">
         <summary>Tools</summary>
         <p class="advanced-note">Handy extras that are not lessons. Open one when you need it.</p>
         <div class="card-grid">
@@ -275,7 +289,7 @@
         </a>
       </div>
 
-      <details class="legacy-block">
+      <details class="legacy-block" data-section="legacy">
         <summary>Legacy pages</summary>
         <p class="legacy-note">The older lessons and quizzes, kept for reference. The modules above cover the same ground in a more streamlined way.</p>
         <div class="card-grid card-grid-small">
@@ -325,17 +339,36 @@
   <script src="/xp-fx.js"></script>
   <script src="/module-badges.js"></script>
   <script>
-    // Pre-VET shelf: folded away for a student whose year is known and below
-    // 10, so Year 7 to 9 see one line, not modules they are not doing yet.
-    // Year 10 and up, staff, and anyone whose year is 0 or missing (offline
-    // sign-in, unknown) keep it open. A link straight to #prevet always opens it.
+    // The module blocks remember being opened or closed, per browser, so a
+    // Year 10 who folds away Coding doesn't have to do it every visit.
+    // Until a student has chosen, the markup decides, except Pre-VET: folded
+    // away for a student whose year is known and below 10, so Year 7 to 9 see
+    // one line, not modules they are not doing yet. Staff and anyone whose
+    // year is 0 or missing keep it open. A link straight to #prevet always
+    // opens it.
     (function () {
-      var shelf = document.getElementById("prevet");
       var s = window.ITBasics && window.ITBasics.getSession();
-      if (!shelf || !s || location.hash === "#prevet") return;
-      if ((window.TEACHER_CODES || []).indexOf(s.code) !== -1) return;
-      var year = Number(s.year_level);
-      if (year >= 1 && year < 10) shelf.open = false;
+      var KEY = "itbasics-shelf-";
+      function saved(name) {
+        try { return localStorage.getItem(KEY + name); } catch (e) { return null; }
+      }
+      document.querySelectorAll("details[data-remember]").forEach(function (d) {
+        var name = d.getAttribute("data-remember");
+        var choice = saved(name);
+        if (choice) d.open = choice === "open";
+        else if (name === "prevet" && s && (window.TEACHER_CODES || []).indexOf(s.code) === -1) {
+          var year = Number(s.year_level);
+          if (year >= 1 && year < 10) d.open = false;
+        }
+        if (name === "prevet" && location.hash === "#prevet") d.open = true;
+        // Listen a moment later: setting .open above (and the parser's own
+        // open attribute) fire toggle too, and those aren't a choice.
+        setTimeout(function () {
+          d.addEventListener("toggle", function () {
+            try { localStorage.setItem(KEY + name, d.open ? "open" : "closed"); } catch (e) { /* private mode */ }
+          });
+        }, 50);
+      });
     })();
   </script>
 </body>

@@ -20,36 +20,20 @@
   // Each task says which quiz_names to pull and how to turn a student's rows
   // into { pct, completed, detail }. Module/quiz tasks are fixed; Live Coding
   // tasks are built at load time from the challenge catalog (see buildTasks).
-  var MODULE_TASKS = [
-    { key: "pseudocode",  label: "Pseudocode (module)",       group: "Modules & quizzes", quizzes: ["pseudocode", "pseudocode-task"], compute: computeTestPlusTask("pseudocode") },
-    { key: "variables",   label: "Variables (module)",        group: "Modules & quizzes", quizzes: ["variables", "variables-task"], compute: computeTestPlusTask("variables") },
-    { key: "strings",     label: "Strings (module)",          group: "Modules & quizzes", quizzes: ["strings", "strings-task"], compute: computeTestPlusTask("strings") },
-    { key: "errors",      label: "Spot the Error (module)",   group: "Modules & quizzes", quizzes: ["errors"],      compute: testCompute("errors") },
-    { key: "decisions",   label: "Making Decisions (module)", group: "Modules & quizzes", quizzes: ["decisions", "decisions-task"], compute: computeDecisions },
-    { key: "loops",       label: "Loops (module)",            group: "Modules & quizzes", quizzes: ["loops", "loops-for-task", "loops-while-task"], compute: computeLoops },
-    { key: "programming", label: "Programming quiz",          group: "Modules & quizzes", quizzes: ["programming"], compute: testCompute("programming") },
-    { key: "html",        label: "HTML quiz",                 group: "Modules & quizzes", quizzes: ["html"],        compute: testCompute("html") },
-    { key: "python",      label: "Python quiz",               group: "Modules & quizzes", quizzes: ["python"],      compute: testCompute("python") },
-    { key: "binary",      label: "Binary & Data test",        group: "Modules & quizzes", quizzes: ["binary"],      compute: testCompute("binary") },
-    { key: "codes",       label: "Codes & Colour (module)",   group: "Modules & quizzes", quizzes: ["codes", "codes-task"], compute: computeCodes },
-    { key: "systems",     label: "Digital Systems (module)",  group: "Modules & quizzes", quizzes: ["systems"],
-      answersModule: "systems", answersTotal: 3, compute: computeWithAnswers("systems", "systems", 3) },
-    { key: "networks",    label: "Networks & Safety test",    group: "Modules & quizzes", quizzes: ["networks"],    compute: testCompute("networks") },
-    { key: "os",          label: "Computer Skills test",      group: "Modules & quizzes", quizzes: ["os"],          compute: testCompute("os") },
-    { key: "ideas",       label: "Game Ideas & Design (module)", group: "Modules & quizzes", quizzes: ["ideas"],
-      answersModule: "ideas", answersTotal: 4, compute: computeWithAnswers("ideas", "ideas", 4) },
-    { key: "terminal",    label: "The Terminal (module)",      group: "Modules & quizzes", quizzes: ["terminal"],   compute: testCompute("terminal") },
-    { key: "ai",          label: "AI Tools (module)",          group: "Modules & quizzes", quizzes: ["ai"],
-      answersModule: "ai", answersTotal: 3, compute: computeWithAnswers("ai", "ai", 3) },
-    { key: "binary-excel", label: "Binary meets Excel (Pre-VET)", group: "Pre-VET", quizzes: ["binary-excel", "binary-excel-task"],
-      answersModule: "binary-excel", answersTotal: 3, compute: computePrevet("binary-excel", "Formula") },
-    { key: "excel-basics", label: "Excel 1: What is a spreadsheet?", group: "Pre-VET", quizzes: ["excel-basics", "excel-basics-task"],
-      answersModule: "excel-basics", answersTotal: 3, compute: computePrevet("excel-basics", "Leaderboard v1") },
-    { key: "excel-format", label: "Excel 2: Make it readable", group: "Pre-VET", quizzes: ["excel-format", "excel-format-task"],
-      answersModule: "excel-format", answersTotal: 3, compute: computePrevet("excel-format", "Leaderboard v2") },
-    { key: "excel-formulas", label: "Excel 3: Let Excel do the maths", group: "Pre-VET", quizzes: ["excel-formulas", "excel-formulas-task"],
-      answersModule: "excel-formulas", answersTotal: 3, compute: computePrevet("excel-formulas", "Leaderboard v3") }
-  ];
+  // One task per module, straight from the module list in hw-status.js, and
+  // scored by the same HWStatus.moduleScore as My Progress and homework.
+  var MODULE_TASKS = window.HWStatus.MODULES.map(function (m) {
+    var answersModule = m.answers ? m.answers.name.replace(/^answers-/, "") : null;
+    return {
+      key: m.key,
+      label: m.label + (m.legacy ? " (old quiz)" : m.section === "prevet" ? " (Pre-VET)" : " (module)"),
+      group: m.section === "prevet" ? "Pre-VET" : "Modules & quizzes",
+      quizzes: [m.test].concat(m.tasks),
+      answersModule: answersModule,
+      answersTotal: m.answers ? m.answers.total : 0,
+      compute: computeModule(m.key, answersModule)
+    };
+  });
 
   // Assignment drafts: reads assignment_progress, which holds both the live
   // autosaved state (code, self-check ticks, reflection answers, note) and
@@ -162,145 +146,16 @@
   }
 
   // ---- Completion maths -----------------------------------------------------
-  function bestTest(rows, quiz) {
-    var mine = rows.filter(function (r) { return r.quiz_name === quiz; });
-    if (!mine.length) return null;
-    var best = mine.reduce(function (a, r) { return (r.score || 0) > (a.score || 0) ? r : a; }, mine[0]);
-    var total = mine.reduce(function (t, r) { return Math.max(t, r.total || 0); }, 0);
-    return { score: best.score || 0, total: total };
-  }
-
-  function testCompute(quiz) {
+  // Any module: the shared score, plus the line the table shows. The written
+  // answers ride along as a pseudo-row "answers-<module>" (see loadClassData).
+  function computeModule(key, answersModule) {
     return function (rows) {
-      var b = bestTest(rows, quiz);
-      if (!b) return { pct: 0, completed: false, detail: "no attempt" };
-      var pct = b.total ? Math.round((b.score / b.total) * 100) : 0;
-      return { pct: pct, completed: pct === 100, detail: "best " + b.score + "/" + b.total };
-    };
-  }
-
-  // Generic module marker for the quick-check + coding-task modules
-  // (Variables, Strings): test 50%, task 50%, same shape as Making Decisions.
-  function computeTestPlusTask(key) {
-    return function (rows) {
-      var b = bestTest(rows, key);
-      var testPct = b && b.total ? Math.round((b.score / b.total) * 100) : 0;
-      var taskDone = rows.some(function (r) {
-        return r.quiz_name === key + "-task" && r.answers && r.answers.challenge;
-      });
-      var pct = Math.round(0.5 * testPct + 0.5 * (taskDone ? 100 : 0));
-      var testStr = b ? (b.score + "/" + b.total) : "not yet";
-      return {
-        pct: pct,
-        completed: pct === 100,
-        detail: "Test " + testStr + " · Task " + (taskDone ? "done" : "not yet")
-      };
-    };
-  }
-
-  function computeDecisions(rows) {
-    var b = bestTest(rows, "decisions");
-    var testPct = b && b.total ? Math.round((b.score / b.total) * 100) : 0;
-    var taskDone = rows.some(function (r) {
-      return r.quiz_name === "decisions-task" && r.answers && r.answers.challenge;
-    });
-    var pct = Math.round(0.5 * testPct + 0.5 * (taskDone ? 100 : 0));
-    var testStr = b ? (b.score + "/" + b.total) : "0/6";
-    return {
-      pct: pct,
-      completed: pct === 100,
-      detail: "Test " + testStr + " · Task " + (taskDone ? "done" : "not yet")
-    };
-  }
-
-  // Modules with written "explain WHY" boxes blend the test (60%) with the
-  // short answers (40%, scaled by how many of the module's questions have a
-  // real answer: 15+ characters). The answers ride along in the rows as a
-  // pseudo-row with quiz_name "answers-<module>" (see loadClassData).
-  function computeWithAnswers(quiz, module, totalQs) {
-    return function (rows) {
-      var b = bestTest(rows, quiz);
-      var testPct = b && b.total ? Math.round((b.score / b.total) * 100) : 0;
-      var ansRow = rows.filter(function (r) { return r.quiz_name === "answers-" + module; })[0];
-      var written = 0;
-      if (ansRow && ansRow.answers) {
-        written = Object.keys(ansRow.answers).filter(function (k) {
-          return String(ansRow.answers[k] || "").trim().length >= 15;
-        }).length;
-      }
-      var pct = Math.round(0.6 * testPct + 40 * Math.min(1, written / totalQs));
-      var testStr = b ? (b.score + "/" + b.total) : "no attempt";
-      return {
-        pct: pct,
-        completed: pct === 100,
-        detail: "Test " + testStr + " · Answers " + written + "/" + totalQs
-      };
-    };
-  }
-
-  // Pre-VET modules: test 40%, the task 30%, the three written answers 30%.
-  // Same sum as progress.js and hw-status.js. Binary meets Excel's task also
-  // records the formula the student wrote, so that shows in the detail.
-  function computePrevet(key, taskName) {
-    return function (rows) {
-      var b = bestTest(rows, key);
-      var testPct = b && b.total ? Math.round((b.score / b.total) * 100) : 0;
-      var taskRow = rows.filter(function (r) {
-        return r.quiz_name === key + "-task" && r.answers && r.answers.challenge;
-      })[0];
-      var ansRow = rows.filter(function (r) { return r.quiz_name === "answers-" + key; })[0];
-      var written = 0;
-      if (ansRow && ansRow.answers) {
-        written = Object.keys(ansRow.answers).filter(function (k) {
-          return String(ansRow.answers[k] || "").trim().length >= 15;
-        }).length;
-      }
-      var pct = Math.round(0.4 * testPct + (taskRow ? 30 : 0) + 30 * Math.min(1, written / 3));
-      var taskStr = taskRow ? "done" + (taskRow.answers.formula ? " (" + taskRow.answers.formula + ")" : "") : "not yet";
-      return {
-        pct: pct,
-        completed: pct === 100,
-        detail: "Test " + (b ? b.score + "/" + b.total : "no attempt") +
-          " · " + taskName + " " + taskStr + " · Answers " + written + "/3"
-      };
-    };
-  }
-
-  // Codes & Colour blends the module test (50%) with the Hello World colour
-  // task (50%), same shape as Making Decisions.
-  function computeCodes(rows) {
-    var b = bestTest(rows, "codes");
-    var testPct = b && b.total ? Math.round((b.score / b.total) * 100) : 0;
-    var taskDone = rows.some(function (r) {
-      return r.quiz_name === "codes-task" && r.answers && r.answers.challenge;
-    });
-    var pct = Math.round(0.5 * testPct + 0.5 * (taskDone ? 100 : 0));
-    var testStr = b ? (b.score + "/" + b.total) : "no attempt";
-    return {
-      pct: pct,
-      completed: pct === 100,
-      detail: "Test " + testStr + " · Task " + (taskDone ? "done" : "not yet")
-    };
-  }
-
-  // Loops blends the quick check (quiz_name "loops", 50%) with two coding tasks
-  // (loops-for-task and loops-while-task, 25% each), 100% only when all three.
-  function computeLoops(rows) {
-    var b = bestTest(rows, "loops");
-    var testPct = b && b.total ? Math.round((b.score / b.total) * 100) : 0;
-    var forDone = rows.some(function (r) {
-      return r.quiz_name === "loops-for-task" && r.answers && r.answers.challenge;
-    });
-    var whileDone = rows.some(function (r) {
-      return r.quiz_name === "loops-while-task" && r.answers && r.answers.challenge;
-    });
-    var tasksDone = (forDone ? 1 : 0) + (whileDone ? 1 : 0);
-    var pct = Math.round(0.5 * testPct + 25 * tasksDone);
-    var testStr = b ? (b.score + "/" + b.total) : "0/5";
-    return {
-      pct: pct,
-      completed: pct === 100,
-      detail: "Test " + testStr + " · Tasks " + tasksDone + "/2"
+      var ansRow = answersModule
+        ? rows.filter(function (r) { return r.quiz_name === "answers-" + answersModule; })[0]
+        : null;
+      var sc = window.HWStatus.moduleScore(key, rows, ansRow ? ansRow.answers : null);
+      var detail = sc.attempted ? window.HWStatus.scoreNote(key, sc) : "no attempt";
+      return { pct: sc.pct, completed: sc.pct === 100, detail: detail };
     };
   }
 
