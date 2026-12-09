@@ -291,19 +291,25 @@
       )}
       ${tip('Watch out for zeros. 305 and 350 have the same digits, but 305 has 0 tens and 350 has 5 tens.')}`,
 
-    // Q7, Q8: how many numbers can be made from some digits
+    // Q7, Q8: how many numbers can be made from some digits.
+    // Fill the places one at a time and multiply the choices (the
+    // multiplication principle). Examples use 5 digits and 2 digits so no step
+    // is 3 x 2 x 1, 4 x 3 x 2 x 1 or 3 x 3 x 3.
     '1b-count': `
-      <p class="hp-tag">Worked example: how many numbers can be made from the digits <b>4</b> and <b>7</b>, using each digit once?</p>
+      <p class="hp-tag">Worked example: how many three-digit numbers can be made from <b>1, 2, 4, 5</b> and <b>7</b>, using each digit once?</p>
       ${steps(
-        `<p><strong>List them in order</strong>, smallest first digit first, so you do not miss any.</p>
-         ${chips(['47'], ['74'])}`,
-        `<p><strong>Or count the choices for each place and multiply.</strong> The first place can be either digit. The second place only has the one digit left.</p>
-         ${flow(['1st place', '2 choices'], ['2nd place', '1 choice'], ['Numbers', '2 × 1 = 2'])}`,
-        `<p><strong>If digits can be used again, every place gets every choice.</strong></p>
-         ${chips(['44'], ['47'], ['74'], ['77'])}
-         ${sum('2 × 2 = 4 numbers')}`
+        `<p><strong>Draw one box for each place</strong> in the number.</p>
+         ${flow(['Hundreds', '?'], ['Tens', '?'], ['Ones', '?'])}`,
+        `<p><strong>Count the choices for each box, left to right.</strong> The hundreds box can be any of the 5 digits. One digit is now used, so the tens box has 4 left, and the ones box has 3 left.</p>
+         ${flow(['Hundreds', '5 choices'], ['Tens', '4 left'], ['Ones', '3 left'])}`,
+        `<p><strong>Multiply the choices.</strong> Every hundreds digit starts its own group, and every group splits again for the tens. For example, the numbers starting 12 are:</p>
+         ${chips(['124'], ['125'], ['127'])}
+         ${sum('5 × 4 × 3 = 60 numbers')}`
       )}
-      ${tip('More digits means more places. Count the choices for every place, then multiply them all together.')}`,
+      <p><strong>If digits can be used again, every box gets every digit.</strong> From just <b>4</b> and <b>5</b>, there are 2 choices for every box of a three-digit number:</p>
+      ${chips(['444'], ['445'], ['454'], ['455'], ['544'], ['545'], ['554'], ['555'])}
+      ${sum('2 × 2 × 2 = 8 numbers')}
+      ${tip('Each digit once: the choices drop by one in every box. Repeats allowed: every box has the same number of choices. Then multiply.')}`,
 
     // Q9: letters as digits
     '1b-letters': `
