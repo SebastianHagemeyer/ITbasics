@@ -2508,6 +2508,13 @@ h2.step-toggle {
   text-align: center;
 }
 
+/* Home page with no homework showing: the hero stretches down to the footer
+   and sits in the middle, instead of leaving an empty band (and a second
+   rule) between them. With homework, the panel fills that space instead. */
+main:has(> .homework-panel[hidden]) { display: flex; flex-direction: column; }
+main:has(> .homework-panel[hidden]) > .hero { flex-grow: 1; display: flex; align-items: center; }
+main:has(> .homework-panel[hidden]) + .site-footer { margin-top: 0; border-top: 0; }
+
 /* Responsive */
 @media (max-width: 860px) {
   .hero { padding: 44px 0 54px; }
