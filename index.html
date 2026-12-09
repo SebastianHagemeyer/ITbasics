@@ -200,7 +200,6 @@ year <span class="c-op">=</span> random.randint(<span class="c-num">1</span>, <s
           <div class="hero-term">
             <div class="hero-term-bar">
               <span>&gt; python hello.py</span>
-              <button type="button" class="hero-term-run" id="hero-run">Run again</button>
             </div>
             <pre class="hero-term-out" id="hero-out">Hello, Hallam!
 Year 7
@@ -292,29 +291,22 @@ You can code.</pre>
   <script src="/homework.js"></script>
   <script>
     // Hero terminal: the hero program's output, with a fresh randint(1, 12)
-    // every visit and on Run again. Lines appear one at a time, like a real
-    // run; with reduced motion they all appear at once.
+    // on every visit. Lines appear one at a time, like a real run; with
+    // reduced motion they all appear at once.
     (function () {
       var out = document.getElementById("hero-out");
-      var btn = document.getElementById("hero-run");
-      if (!out || !btn) return;
+      if (!out) return;
       var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      var timers = [];
-      function run() {
-        timers.forEach(clearTimeout); timers = [];
-        var year = 1 + Math.floor(Math.random() * 12);
-        var lines = ["Hello, Hallam!", "Year " + year];
-        if (year >= 7) lines.push("You can code.");
-        if (calm) { out.textContent = lines.join("\n"); return; }
-        out.textContent = "";
-        lines.forEach(function (line, i) {
-          timers.push(setTimeout(function () {
-            out.textContent += (i ? "\n" : "") + line;
-          }, 250 + i * 350));
-        });
-      }
-      btn.addEventListener("click", run);
-      run();
+      var year = 1 + Math.floor(Math.random() * 12);
+      var lines = ["Hello, Hallam!", "Year " + year];
+      if (year >= 7) lines.push("You can code.");
+      if (calm) { out.textContent = lines.join("\n"); return; }
+      out.textContent = "";
+      lines.forEach(function (line, i) {
+        setTimeout(function () {
+          out.textContent += (i ? "\n" : "") + line;
+        }, 250 + i * 350);
+      });
     })();
   </script>
 </body>
