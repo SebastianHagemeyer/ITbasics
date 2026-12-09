@@ -1,44 +1,12 @@
 (function () {
   "use strict";
 
-  // The course modules, in order. Each key is the quiz_name of that module's
-  // test: programming/html/python come from the /quizzes/ page; binary and
-  // codes come from the inline module tests (moduletest.js). The % is the
-  // student's best score on that test.
-  var MODULES = [
-    { key: "programming", label: "Programming",    href: "/topics/programming/" },
-    { key: "html",        label: "HTML",           href: "/topics/html/" },
-    { key: "python",      label: "Python",         href: "/topics/python/" },
-    { key: "pseudocode",  label: "Pseudocode",     href: "/topics/pseudocode/" },
-    { key: "variables",   label: "Variables",      href: "/topics/variables/" },
-    { key: "strings",     label: "Strings",        href: "/topics/strings/" },
-    { key: "errors",      label: "Spot the Error", href: "/topics/errors/" },
-    { key: "decisions",   label: "Making Decisions", href: "/topics/decisions/" },
-    { key: "loops",       label: "Loops",          href: "/topics/loops/" },
-    { key: "os",          label: "Computer Skills", href: "/topics/os/" },
-    { key: "systems",     label: "Digital Systems", href: "/topics/systems/" },
-    { key: "binary",      label: "Binary & Data",  href: "/topics/binary/" },
-    { key: "codes",       label: "Codes & Colour", href: "/topics/codes/" },
-    { key: "networks",    label: "Networks & Safety", href: "/topics/networks/" },
-    { key: "libraries",   label: "Libraries & import", href: "/topics/libraries/" },
-    { key: "ideas",       label: "Game Ideas & Design", href: "/topics/ideas/" },
-    { key: "terminal",    label: "The Terminal",   href: "/topics/terminal/" },
-    { key: "ai",          label: "AI Tools",       href: "/topics/ai/" },
-    { key: "binary-excel", label: "Binary meets Excel (Pre-VET)", href: "/topics/binary-excel/" },
-    { key: "excel-basics", label: "Excel 1: What is a spreadsheet?", href: "/topics/excel-basics/" },
-    { key: "excel-format", label: "Excel 2: Make it readable", href: "/topics/excel-format/" },
-    { key: "excel-formulas", label: "Excel 3: Let Excel do the maths", href: "/topics/excel-formulas/" }
-  ];
-
-  // Pre-VET modules: test 40%, task 30%, three written answers 30%.
-  var PREVET = ["binary-excel", "excel-basics", "excel-format", "excel-formulas"];
-
-  // The three retired lessons. They live behind the Legacy shelf on the
-  // modules page, so they should not headline a student's progress either.
-  // A score from one still shows if they actually sat it, just not a row of
-  // "Not tried" for lessons nobody is being asked to do.
-  var LEGACY = { programming: 1, html: 1, python: 1 };
-  var CURRENT = MODULES.filter(function (m) { return !LEGACY[m.key]; });
+  // The course modules come from the one module list in hw-status.js, in its
+  // order. Retired lessons (legacy) still show a score a student actually
+  // earned, but never sit in the to-do pile or count towards the total.
+  var HS = window.HWStatus;
+  var MODULES = HS.MODULES;
+  var CURRENT = MODULES.filter(function (m) { return !m.legacy; });
 
   // Assignments shown on the progress page. Keys match the `assignment`
   // column in assignment_progress (and assignments.js).
@@ -95,7 +63,7 @@
       if (res.error) return { error: res.error.message, rows: [] };
       return { rows: res.data || [] };
     }
-    var names = ["programming", "html", "python", "pseudocode", "pseudocode-task", "variables", "variables-task", "strings", "strings-task", "errors", "decisions", "decisions-task", "loops", "loops-for-task", "loops-while-task", "binary", "codes", "codes-task", "systems", "networks", "os", "ideas", "terminal", "ai", "binary-excel", "binary-excel-task", "excel-basics", "excel-basics-task", "excel-format", "excel-format-task", "excel-formulas", "excel-formulas-task", "freeplay", "livecoding"];
+    var names = HS.allQuizNames().concat(["freeplay", "livecoding"]);
     var rows = [];
     names.forEach(function (name) {
       var raw = localStorage.getItem("itbasics-attempts-" + student.code + "-" + name);
@@ -109,184 +77,19 @@
     return { rows: rows };
   }
 
-  // Best score per module, plus Freeplay and Live Coding totals.
-  // written holds the saved written answers for the two modules that blend
-  // them in: { systems: <answers-systems>, ideas: <answers-ideas> }, either of
-  // which may be null if they have not written anything yet.
+  // Every module scored by the shared HWStatus.moduleScore, so My Progress,
+  // the homework panel and the teacher view can never disagree. written holds
+  // each module's saved answers, keyed by module ("systems": {q: text}).
   function summarise(rows, written) {
     written = written || {};
     var modules = {};
     MODULES.forEach(function (m) {
-      var mine = rows.filter(function (r) { return r.quiz_name === m.key; });
-      if (!mine.length) { modules[m.key] = { attempted: false }; return; }
-      var best = mine.reduce(function (a, r) { return r.score > a.score ? r : a; }, mine[0]);
-      var total = mine.reduce(function (t, r) { return Math.max(t, r.total || 0); }, 0);
-      modules[m.key] = { attempted: true, best: best.score, total: total, attempts: mine.length };
-    });
-
-    // Pseudocode, Variables and Strings blend two halves the same way as Making
-    // Decisions: the quick check (50%) and the task (50%). For Pseudocode the
-    // task is the written exam answer rather than a coding challenge, but it
-    // records the same "challenge" signal, so the sum is identical.
-    ["pseudocode", "variables", "strings"].forEach(function (key) {
-      var testRows = rows.filter(function (r) { return r.quiz_name === key; });
-      var taskDone = rows.some(function (r) {
-        return r.quiz_name === key + "-task" && r.answers && r.answers.challenge;
-      });
-      var tBest = 0, tTotal = 0, tPct = 0;
-      if (testRows.length) {
-        var tb = testRows.reduce(function (a, r) { return r.score > a.score ? r : a; }, testRows[0]);
-        tTotal = testRows.reduce(function (t, r) { return Math.max(t, r.total || 0); }, 0);
-        tBest = tb.score;
-        tPct = tTotal ? Math.round((tBest / tTotal) * 100) : 0;
-      }
-      var attempted = testRows.length > 0 || taskDone;
-      modules[key] = {
-        attempted: attempted,
-        pct: Math.round(0.5 * tPct + 0.5 * (taskDone ? 100 : 0)),
-        note: attempted
-          ? ("Test " + (testRows.length ? tBest + "/" + tTotal : "not yet") +
-             " · Task " + (taskDone ? "done" : "not yet"))
-          : "Take the quick check and the coding task"
-      };
-    });
-
-    // Making Decisions blends two halves: the quick test (quiz_name "decisions",
-    // worth 50%) and the coding task (quiz_name "decisions-task", worth 50%).
-    // Half marks if you do one, 100% only when both are done.
-    var decTestRows = rows.filter(function (r) { return r.quiz_name === "decisions"; });
-    var decTaskDone = rows.some(function (r) {
-      return r.quiz_name === "decisions-task" && r.answers && r.answers.challenge;
-    });
-    var testBest = 0, testTotal = 0, testPct = 0;
-    if (decTestRows.length) {
-      var db = decTestRows.reduce(function (a, r) { return r.score > a.score ? r : a; }, decTestRows[0]);
-      testTotal = decTestRows.reduce(function (t, r) { return Math.max(t, r.total || 0); }, 0);
-      testBest = db.score;
-      testPct = testTotal ? Math.round((testBest / testTotal) * 100) : 0;
-    }
-    var attemptedDec = decTestRows.length > 0 || decTaskDone;
-    modules.decisions = {
-      attempted: attemptedDec,
-      pct: Math.round(0.5 * testPct + 0.5 * (decTaskDone ? 100 : 0)),
-      note: attemptedDec
-        ? ("Test " + testBest + "/" + (testTotal || 6) + " · Task " + (decTaskDone ? "done" : "not yet"))
-        : "Take the quick check and the coding task"
-    };
-
-    // Codes & Colour blends two halves the same way: the module test (50%)
-    // and the Hello World colour task (quiz_name "codes-task", 50%).
-    var cdTestRows = rows.filter(function (r) { return r.quiz_name === "codes"; });
-    var cdTaskDone = rows.some(function (r) {
-      return r.quiz_name === "codes-task" && r.answers && r.answers.challenge;
-    });
-    var cdBest = 0, cdTotal = 0, cdPct = 0;
-    if (cdTestRows.length) {
-      var cb = cdTestRows.reduce(function (a, r) { return r.score > a.score ? r : a; }, cdTestRows[0]);
-      cdTotal = cdTestRows.reduce(function (t, r) { return Math.max(t, r.total || 0); }, 0);
-      cdBest = cb.score;
-      cdPct = cdTotal ? Math.round((cdBest / cdTotal) * 100) : 0;
-    }
-    var attemptedCd = cdTestRows.length > 0 || cdTaskDone;
-    modules.codes = {
-      attempted: attemptedCd,
-      pct: Math.round(0.5 * cdPct + 0.5 * (cdTaskDone ? 100 : 0)),
-      note: attemptedCd
-        ? ("Test " + cdBest + "/" + (cdTotal || 10) + " · Task " + (cdTaskDone ? "done" : "not yet"))
-        : "Take the module test and the coding task"
-    };
-
-    // Loops blends three parts: the quick check (quiz_name "loops", 50%) and two
-    // coding tasks (loops-for-task and loops-while-task, worth 25% each).
-    var loopTestRows = rows.filter(function (r) { return r.quiz_name === "loops"; });
-    var loopForDone = rows.some(function (r) {
-      return r.quiz_name === "loops-for-task" && r.answers && r.answers.challenge;
-    });
-    var loopWhileDone = rows.some(function (r) {
-      return r.quiz_name === "loops-while-task" && r.answers && r.answers.challenge;
-    });
-    var loopTestBest = 0, loopTestTotal = 0, loopTestPct = 0;
-    if (loopTestRows.length) {
-      var lb = loopTestRows.reduce(function (a, r) { return r.score > a.score ? r : a; }, loopTestRows[0]);
-      loopTestTotal = loopTestRows.reduce(function (t, r) { return Math.max(t, r.total || 0); }, 0);
-      loopTestBest = lb.score;
-      loopTestPct = loopTestTotal ? Math.round((loopTestBest / loopTestTotal) * 100) : 0;
-    }
-    var loopTasksDone = (loopForDone ? 1 : 0) + (loopWhileDone ? 1 : 0);
-    var attemptedLoops = loopTestRows.length > 0 || loopTasksDone > 0;
-    modules.loops = {
-      attempted: attemptedLoops,
-      pct: Math.round(0.5 * loopTestPct + 25 * loopTasksDone),
-      note: attemptedLoops
-        ? ("Test " + loopTestBest + "/" + (loopTestTotal || 5) + " · Tasks " + loopTasksDone + "/2")
-        : "Take the quick check and the two coding tasks"
-    };
-
-    // Two modules blend the test (60%) with the written answers on their
-    // lesson page (40%): Digital Systems explains WHY, Game Ideas & Design
-    // writes the design doc. Same sum, so it is one function.
-    function blendWritten(key, answers, wanted, testOutOf, todo) {
-      var testRows = rows.filter(function (r) { return r.quiz_name === key; });
-      var best = 0, outOf = 0, testPct = 0;
-      if (testRows.length) {
-        var top = testRows.reduce(function (a, r) { return r.score > a.score ? r : a; }, testRows[0]);
-        outOf = testRows.reduce(function (t, r) { return Math.max(t, r.total || 0); }, 0);
-        best = top.score;
-        testPct = outOf ? Math.round((best / outOf) * 100) : 0;
-      }
-      var count = 0;
-      if (answers) {
-        count = Object.keys(answers).filter(function (k) {
-          return String(answers[k] || "").trim().length >= 15;
-        }).length;
-      }
-      var attempted = testRows.length > 0 || count > 0;
-      modules[key] = {
-        attempted: attempted,
-        pct: Math.round(0.6 * testPct + 40 * Math.min(1, count / wanted)),
-        note: attempted
-          ? ("Test " + best + "/" + (outOf || testOutOf) + " · Answers " + count + "/" + wanted)
-          : todo
-      };
-    }
-
-    blendWritten("systems", written.systems, 3, 10,
-      "Take the test and write the three answers on the lesson page");
-    blendWritten("ideas", written.ideas, 4, 5,
-      "Take the test and fill in the design doc on the lesson page");
-    blendWritten("ai", written.ai, 3, 7,
-      "Take the test and write the three answers on the lesson page");
-
-    // The Pre-VET modules have all three parts: the test (40%), the task
-    // (30%) and the three written answers (30%). Same sum as hw-status.js
-    // and teacher.js.
-    PREVET.forEach(function (key) {
-      var testRows = rows.filter(function (r) { return r.quiz_name === key; });
-      var best = 0, outOf = 0, testPct = 0;
-      if (testRows.length) {
-        var top = testRows.reduce(function (a, r) { return r.score > a.score ? r : a; }, testRows[0]);
-        outOf = testRows.reduce(function (t, r) { return Math.max(t, r.total || 0); }, 0);
-        best = top.score;
-        testPct = outOf ? Math.round((best / outOf) * 100) : 0;
-      }
-      var taskDone = rows.some(function (r) {
-        return r.quiz_name === key + "-task" && r.answers && r.answers.challenge;
-      });
-      var answers = written[key], count = 0;
-      if (answers) {
-        count = Object.keys(answers).filter(function (k) {
-          return String(answers[k] || "").trim().length >= 15;
-        }).length;
-      }
-      var attempted = testRows.length > 0 || taskDone || count > 0;
-      modules[key] = {
-        attempted: attempted,
-        pct: Math.round(0.4 * testPct + (taskDone ? 30 : 0) + 30 * Math.min(1, count / 3)),
-        note: attempted
-          ? ("Test " + (testRows.length ? best + "/" + outOf : "not yet") +
-             " · Task " + (taskDone ? "done" : "not yet") + " · Answers " + count + "/3")
-          : "Take the test, do the task and answer the three questions"
-      };
+      var sc = HS.moduleScore(m.key, rows, written[m.key]);
+      var testOnly = !m.tasks.length && !m.answers;
+      var note = sc.attempted
+        ? HS.scoreNote(m.key, sc) + (testOnly && sc.test && sc.test.attempts > 1 ? " · " + sc.test.attempts + " tries" : "")
+        : HS.todoNote(m.key);
+      modules[m.key] = { attempted: sc.attempted, pct: sc.pct, note: note };
     });
 
     var freeplay = rows
@@ -450,11 +253,9 @@
       return;
     }
     var written = {};
-    try { written.systems = await window.ITBasics.loadProgress("answers-systems"); } catch (e) { /* fine */ }
-    try { written.ideas = await window.ITBasics.loadProgress("answers-ideas"); } catch (e) { /* fine */ }
-    try { written.ai = await window.ITBasics.loadProgress("answers-ai"); } catch (e) { /* fine */ }
-    for (var pv = 0; pv < PREVET.length; pv++) {
-      try { written[PREVET[pv]] = await window.ITBasics.loadProgress("answers-" + PREVET[pv]); } catch (e) { /* fine */ }
+    var withAnswers = MODULES.filter(function (m) { return m.answers; });
+    for (var w = 0; w < withAnswers.length; w++) {
+      try { written[withAnswers[w].key] = await window.ITBasics.loadProgress(withAnswers[w].answers.name); } catch (e) { /* fine */ }
     }
     render(student, summarise(result.rows, written));
 

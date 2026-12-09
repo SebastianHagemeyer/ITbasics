@@ -46,6 +46,43 @@ Not everything shared is a partial. The seven common `<script>` tags are
 interleaved differently on different pages, and making them contiguous would
 change script execution order, so they are still per-page on purpose.
 
+## Module list and the coding levels
+
+Every module is registered once, in `MODULES` at the top of `hw-status.js`:
+its key, label, section, test, graded tasks, written answers and the weights
+that blend them into a %. My Progress, the homework panel, the module and
+lesson ticks, and the teacher view all read that list and score through the
+one `HWStatus.moduleScore`, so they cannot disagree. Before this, a module
+was hand-added in four files, and the teacher view had quietly never listed
+Libraries.
+
+- **Adding a module** is a lesson page in `topics/<key>/`, an entry in
+  `MODULES`, and its card on `/modules/` inside the
+  `<details data-section="...">` block for its section. Nothing else.
+- `node build.js --check` fails if a module has no lesson page, no card, two
+  cards, or a card in the wrong block, or if a lesson card on `/modules/` isn't
+  on the list.
+- The blocks on `/modules/` remember being opened or closed per browser
+  (`data-remember`).
+
+**Planned: Coding grows down in levels.** Today the Coding block is the
+foundations. Later it becomes a track of levels, each a row of cards with a
+level heading, the later ones starting closed so Year 7 isn't put off. Not a
+branching tree: coding prerequisites are mostly a line, and a tree is hard to
+read on a phone.
+
+| Level | Modules |
+|---|---|
+| 1. Foundations | Pseudocode, Variables, Strings, Spot the Error, Decisions, Loops (built) |
+| 2. Building blocks | Functions, Lists, Dictionaries, Handling errors (try/except), Files |
+| 3. Organising code | Classes and objects, Your own modules, Libraries (move here), Testing |
+| 4. Designing systems | Planning a bigger program, Modelling data, a capstone project |
+
+Build Level 2 first: Classes make no sense without Functions and Lists. System
+design suits an assignment (or a PyWebLib build planned class-first) more than
+a lesson. When levels arrive, give modules a `level` in `MODULES` and draw the
+headings from it.
+
 ## Colours and dark mode
 
 Every colour comes from a token in the `:root` block at the top of `styles.css`.

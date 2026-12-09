@@ -7509,3 +7509,9 @@ span.hg-gtarget-name { cursor: default; }
 }
 .ds-bin:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) { .ds-bin, .ds-tray { transition: background 0.12s, border-color 0.12s; } }
+
+/* Modules page: Coding and How computers work are the main shelves, same
+   shape as Pre-VET and Advanced. The first one sits right under the hero, so
+   it drops the rule and gap above it. Shelf titles read as section headings. */
+.section > .module-block:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
+.advanced-block > summary { font-size: 1.15rem; }
