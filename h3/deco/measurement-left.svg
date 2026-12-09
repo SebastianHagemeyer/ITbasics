@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -110 420 1110" width="420" height="1110">
+  <!-- H3 background art. Made by build-deco.js: edit that, not this file. -->
+  <defs>
+    <style>
+      .t  { font-family: Georgia, "Times New Roman", serif; }
+      .i  { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+      .m  { font-family: Consolas, "Courier New", monospace; }
+      .dv { font-family: "Nirmala UI", "Noto Sans Devanagari", "Mangal", serif; }
+      .ar { font-family: "Segoe UI", "Noto Naskh Arabic", "Arial", serif; }
+      .cap { font-family: Georgia, serif; font-size: 13px; letter-spacing: 1px; }
+      .ln { fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .thin { fill: none; stroke: #000; stroke-width: 1.2; }
+      .dash { fill: none; stroke: #000; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .fill { fill: #000; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <g opacity="0.9">
+    <text class="cap" x="30" y="30" font-size="15">RULER (CM)</text>
+    <rect class="ln" x="30" y="50" width="340" height="60" rx="4"/>
+    <path class="thin" d="M45 50 v22"/>
+    <path class="thin" d="M60.5 50 v12"/>
+    <path class="thin" d="M76 50 v22"/>
+    <path class="thin" d="M91.5 50 v12"/>
+    <path class="thin" d="M107 50 v22"/>
+    <path class="thin" d="M122.5 50 v12"/>
+    <path class="thin" d="M138 50 v22"/>
+    <path class="thin" d="M153.5 50 v12"/>
+    <path class="thin" d="M169 50 v22"/>
+    <path class="thin" d="M184.5 50 v12"/>
+    <path class="thin" d="M200 50 v22"/>
+    <path class="thin" d="M215.5 50 v12"/>
+    <path class="thin" d="M231 50 v22"/>
+    <path class="thin" d="M246.5 50 v12"/>
+    <path class="thin" d="M262 50 v22"/>
+    <path class="thin" d="M277.5 50 v12"/>
+    <path class="thin" d="M293 50 v22"/>
+    <path class="thin" d="M308.5 50 v12"/>
+    <path class="thin" d="M324 50 v22"/>
+    <path class="thin" d="M339.5 50 v12"/>
+    <path class="thin" d="M355 50 v22"/>
+    <text class="t" x="45" y="98" font-size="14" text-anchor="middle">0</text>
+    <text class="t" x="107" y="98" font-size="14" text-anchor="middle">1</text>
+    <text class="t" x="169" y="98" font-size="14" text-anchor="middle">2</text>
+    <text class="t" x="231" y="98" font-size="14" text-anchor="middle">3</text>
+    <text class="t" x="293" y="98" font-size="14" text-anchor="middle">4</text>
+    <text class="t" x="355" y="98" font-size="14" text-anchor="middle">5</text>
+  </g>
+  <g opacity="0.8">
+    <text class="cap" x="30" y="220" font-size="15">AREA OF A RECTANGLE</text>
+    <rect class="ln" x="40" y="240" width="240" height="150"/>
+    <text class="t" x="160" y="420" font-size="20" text-anchor="middle">8 cm</text>
+    <text class="t" x="296" y="322" font-size="20">5 cm</text>
+    <text class="t" x="30" y="480" font-size="26">A = l × w = 40 cm²</text>
+  </g>
+  <g opacity="0.7">
+    <text class="cap" x="30" y="600" font-size="15">PARALLELOGRAM</text>
+    <path class="ln" d="M80 760 L140 640 L330 640 L270 760 Z"/>
+    <path class="dash" d="M140 640 L140 760"/>
+    <text class="i" x="150" y="710" font-size="18">h</text>
+    <text class="i" x="170" y="790" font-size="18">b</text>
+    <text class="i" x="30" y="850" font-size="26">A = b × h</text>
+    <text class="t" x="30" y="920" font-size="26">1 m = 100 cm</text>
+  </g>
+</svg>

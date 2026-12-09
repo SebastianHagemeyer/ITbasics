@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -110 420 1110" width="420" height="1110">
+  <!-- H3 background art. Made by build-deco.js: edit that, not this file. -->
+  <defs>
+    <style>
+      .t  { font-family: Georgia, "Times New Roman", serif; }
+      .i  { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+      .m  { font-family: Consolas, "Courier New", monospace; }
+      .dv { font-family: "Nirmala UI", "Noto Sans Devanagari", "Mangal", serif; }
+      .ar { font-family: "Segoe UI", "Noto Naskh Arabic", "Arial", serif; }
+      .cap { font-family: Georgia, serif; font-size: 13px; letter-spacing: 1px; }
+      .ln { fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .thin { fill: none; stroke: #000; stroke-width: 1.2; }
+      .dash { fill: none; stroke: #000; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .fill { fill: #000; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <g opacity="0.9">
+    <text class="cap" x="30" y="30" font-size="15">COLUMN GRAPH</text>
+    <path class="ln" d="M50 280 H330 M50 280 V50"/>
+    <rect class="fill" x="70" y="180" width="40" height="100" opacity="0.3"/>
+    <rect class="fill" x="130" y="120" width="40" height="160" opacity="0.3"/>
+    <rect class="fill" x="190" y="210" width="40" height="70" opacity="0.3"/>
+    <rect class="fill" x="250" y="90" width="40" height="190" opacity="0.3"/>
+    <rect class="thin" x="70" y="180" width="40" height="100"/>
+    <rect class="thin" x="130" y="120" width="40" height="160"/>
+    <rect class="thin" x="190" y="210" width="40" height="70"/>
+    <rect class="thin" x="250" y="90" width="40" height="190"/>
+  </g>
+  <g opacity="0.8">
+    <text class="cap" x="30" y="380" font-size="15">DOT PLOT</text>
+    <path class="ln" d="M40 520 H330"/>
+    <circle class="fill" cx="60" cy="504" r="8"/>
+    <circle class="fill" cx="110" cy="504" r="8"/>
+    <circle class="fill" cx="110" cy="482" r="8"/>
+    <circle class="fill" cx="110" cy="460" r="8"/>
+    <circle class="fill" cx="160" cy="504" r="8"/>
+    <circle class="fill" cx="160" cy="482" r="8"/>
+    <circle class="fill" cx="160" cy="460" r="8"/>
+    <circle class="fill" cx="160" cy="438" r="8"/>
+    <circle class="fill" cx="210" cy="504" r="8"/>
+    <circle class="fill" cx="210" cy="482" r="8"/>
+    <circle class="fill" cx="260" cy="504" r="8"/>
+    <circle class="fill" cx="310" cy="504" r="8"/>
+    <circle class="fill" cx="310" cy="482" r="8"/>
+    <text class="t" x="60" y="548" font-size="16" text-anchor="middle">3</text>
+    <text class="t" x="110" y="548" font-size="16" text-anchor="middle">4</text>
+    <text class="t" x="160" y="548" font-size="16" text-anchor="middle">5</text>
+    <text class="t" x="210" y="548" font-size="16" text-anchor="middle">6</text>
+    <text class="t" x="260" y="548" font-size="16" text-anchor="middle">7</text>
+    <text class="t" x="310" y="548" font-size="16" text-anchor="middle">8</text>
+  </g>
+  <g opacity="0.7">
+    <text class="cap" x="30" y="660" font-size="15">STEM | LEAF</text>
+    <text class="m" x="40" y="700" font-size="24">1 | 2 5 7</text>
+    <text class="m" x="40" y="736" font-size="24">2 | 0 3 3 8</text>
+    <text class="m" x="40" y="772" font-size="24">3 | 1 4</text>
+    <text class="i" x="30" y="880" font-size="28">mean = sum ÷ count</text>
+  </g>
+</svg>

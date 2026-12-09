@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -110 420 1110" width="420" height="1110">
+  <!-- H3 background art. Made by build-deco.js: edit that, not this file. -->
+  <defs>
+    <style>
+      .t  { font-family: Georgia, "Times New Roman", serif; }
+      .i  { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+      .m  { font-family: Consolas, "Courier New", monospace; }
+      .dv { font-family: "Nirmala UI", "Noto Sans Devanagari", "Mangal", serif; }
+      .ar { font-family: "Segoe UI", "Noto Naskh Arabic", "Arial", serif; }
+      .cap { font-family: Georgia, serif; font-size: 13px; letter-spacing: 1px; }
+      .ln { fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .thin { fill: none; stroke: #000; stroke-width: 1.2; }
+      .dash { fill: none; stroke: #000; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .fill { fill: #000; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <g opacity="0.85">
+    <text class="cap" x="390" y="30" font-size="15" text-anchor="end">SAME AMOUNT</text>
+    <text class="t" x="390" y="80" font-size="36" text-anchor="end">¾ = 0.75 = 75%</text>
+    <path class="ln" d="M110 170 H390"/>
+    <path class="thin" d="M110 160 v20 M180 164 v12 M250 160 v20 M320 164 v12 M390 160 v20"/>
+    <text class="t" x="110" y="210" font-size="18" text-anchor="middle">0</text>
+    <text class="t" x="180" y="210" font-size="18" text-anchor="middle">¼</text>
+    <text class="t" x="250" y="210" font-size="18" text-anchor="middle">½</text>
+    <text class="t" x="320" y="210" font-size="18" text-anchor="middle">¾</text>
+    <text class="t" x="390" y="210" font-size="18" text-anchor="middle">1</text>
+  </g>
+  <g opacity="0.8">
+    <text class="cap" x="390" y="330" font-size="15" text-anchor="end">PERCENT</text>
+    <rect class="ln" x="140" y="350" width="250" height="40"/>
+    <rect class="fill" x="140" y="350" width="100" height="40" opacity="0.25"/>
+    <text class="t" x="265" y="420" font-size="22" text-anchor="middle">40% of 250 = 100</text>
+  </g>
+  <g opacity="0.7">
+    <text class="t" x="390" y="560" font-size="30" text-anchor="end">0.1 + 0.2 = 0.3</text>
+    <text class="t" x="390" y="630" font-size="30" text-anchor="end">3.14 × 10 = 31.4</text>
+    <text class="t" x="390" y="760" font-size="34" text-anchor="end">$12.50</text>
+    <text class="i" x="390" y="840" font-size="24" text-anchor="end">10% off: $11.25</text>
+    <text class="i" x="390" y="900" font-size="24" text-anchor="end">60 km/h</text>
+  </g>
+</svg>

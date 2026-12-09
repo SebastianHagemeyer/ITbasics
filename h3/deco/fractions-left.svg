@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -110 420 1110" width="420" height="1110">
+  <!-- H3 background art. Made by build-deco.js: edit that, not this file. -->
+  <defs>
+    <style>
+      .t  { font-family: Georgia, "Times New Roman", serif; }
+      .i  { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+      .m  { font-family: Consolas, "Courier New", monospace; }
+      .dv { font-family: "Nirmala UI", "Noto Sans Devanagari", "Mangal", serif; }
+      .ar { font-family: "Segoe UI", "Noto Naskh Arabic", "Arial", serif; }
+      .cap { font-family: Georgia, serif; font-size: 13px; letter-spacing: 1px; }
+      .ln { fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .thin { fill: none; stroke: #000; stroke-width: 1.2; }
+      .dash { fill: none; stroke: #000; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .fill { fill: #000; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <g opacity="0.9">
+    <text class="cap" x="30" y="30" font-size="15">THREE QUARTERS</text>
+    <circle class="ln" cx="120" cy="130" r="80"/>
+    <path class="ln" d="M120 50 V210 M40 130 H200"/>
+    <path class="fill" d="M120 130 L120 50 A80 80 0 1 1 40 130 Z" opacity="0.25"/>
+    <text class="t" x="230" y="150" font-size="40">¾</text>
+  </g>
+  <g opacity="0.8">
+    <text class="cap" x="30" y="300" font-size="15">FRACTION WALL</text>
+    <rect class="thin" x="30" y="316" width="320" height="36"/>
+    <text class="t" x="190" y="342" font-size="18" text-anchor="middle">1</text>
+    <rect class="thin" x="30" y="352" width="160" height="36"/>
+    <rect class="thin" x="190" y="352" width="160" height="36"/>
+    <text class="t" x="110" y="378" font-size="18" text-anchor="middle">½</text>
+    <text class="t" x="270" y="378" font-size="18" text-anchor="middle">½</text>
+    <rect class="thin" x="30" y="388" width="106.7" height="36"/>
+    <rect class="thin" x="136.7" y="388" width="106.7" height="36"/>
+    <rect class="thin" x="243.4" y="388" width="106.6" height="36"/>
+    <text class="t" x="83" y="414" font-size="18" text-anchor="middle">⅓</text>
+    <text class="t" x="190" y="414" font-size="18" text-anchor="middle">⅓</text>
+    <text class="t" x="297" y="414" font-size="18" text-anchor="middle">⅓</text>
+    <rect class="thin" x="30" y="424" width="80" height="36"/>
+    <rect class="thin" x="110" y="424" width="80" height="36"/>
+    <rect class="thin" x="190" y="424" width="80" height="36"/>
+    <rect class="thin" x="270" y="424" width="80" height="36"/>
+    <text class="t" x="70" y="450" font-size="18" text-anchor="middle">¼</text>
+    <text class="t" x="150" y="450" font-size="18" text-anchor="middle">¼</text>
+    <text class="t" x="230" y="450" font-size="18" text-anchor="middle">¼</text>
+    <text class="t" x="310" y="450" font-size="18" text-anchor="middle">¼</text>
+  </g>
+  <g opacity="0.7">
+    <text class="t" x="30" y="580" font-size="30">½ = 2⁄4 = 3⁄6</text>
+    <text class="t" x="30" y="660" font-size="30">1⅔ = 5⁄3</text>
+    <text class="cap" x="30" y="780" font-size="15">RATIO</text>
+    <circle class="fill" cx="50" cy="820" r="12"/>
+    <circle class="fill" cx="84" cy="820" r="12"/>
+    <circle class="fill" cx="118" cy="820" r="12"/>
+    <circle class="ln" cx="170" cy="820" r="12"/>
+    <circle class="ln" cx="204" cy="820" r="12"/>
+    <text class="t" x="30" y="880" font-size="28">3 : 2</text>
+  </g>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -110 420 1110" width="420" height="1110">
+  <!-- H3 background art. Made by build-deco.js: edit that, not this file. -->
+  <defs>
+    <style>
+      .t  { font-family: Georgia, "Times New Roman", serif; }
+      .i  { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+      .m  { font-family: Consolas, "Courier New", monospace; }
+      .dv { font-family: "Nirmala UI", "Noto Sans Devanagari", "Mangal", serif; }
+      .ar { font-family: "Segoe UI", "Noto Naskh Arabic", "Arial", serif; }
+      .cap { font-family: Georgia, serif; font-size: 13px; letter-spacing: 1px; }
+      .ln { fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .thin { fill: none; stroke: #000; stroke-width: 1.2; }
+      .dash { fill: none; stroke: #000; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .fill { fill: #000; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <g opacity="0.9">
+    <text class="cap" x="30" y="30" font-size="15">KEEP IT BALANCED</text>
+    <path class="ln" d="M180 90 L180 260 M120 260 h120"/>
+    <path class="ln" d="M60 120 L300 120"/>
+    <path class="fill" d="M180 90 l-12 -18 h24 z"/>
+    <path class="thin" d="M60 120 l-30 60 h60 z M300 120 l-30 60 h60 z"/>
+    <rect class="ln" x="38" y="150" width="44" height="28"/>
+    <text class="i" x="60" y="172" font-size="20" text-anchor="middle">x</text>
+    <text class="i" x="58" y="210" font-size="18" text-anchor="middle">x + 3</text>
+    <text class="t" x="300" y="210" font-size="18" text-anchor="middle">7</text>
+  </g>
+  <g opacity="0.8">
+    <text class="i" x="30" y="350" font-size="30">x + 3 = 7</text>
+    <text class="t" x="30" y="400" font-size="22">− 3      − 3</text>
+    <text class="i" x="30" y="450" font-size="30">x = 4</text>
+    <text class="i" x="30" y="580" font-size="30">2x − 5 = 11</text>
+    <text class="i" x="30" y="630" font-size="30">2x = 16</text>
+    <text class="i" x="30" y="680" font-size="30">x = 8</text>
+  </g>
+  <g opacity="0.65">
+    <text class="i" x="30" y="820" font-size="30">3(x + 1) = 18</text>
+    <text class="i" x="30" y="890" font-size="30">x⁄4 = 5</text>
+  </g>
+</svg>

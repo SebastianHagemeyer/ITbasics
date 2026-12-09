@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -110 420 1110" width="420" height="1110">
+  <!-- H3 background art. Made by build-deco.js: edit that, not this file. -->
+  <defs>
+    <style>
+      .t  { font-family: Georgia, "Times New Roman", serif; }
+      .i  { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+      .m  { font-family: Consolas, "Courier New", monospace; }
+      .dv { font-family: "Nirmala UI", "Noto Sans Devanagari", "Mangal", serif; }
+      .ar { font-family: "Segoe UI", "Noto Naskh Arabic", "Arial", serif; }
+      .cap { font-family: Georgia, serif; font-size: 13px; letter-spacing: 1px; }
+      .ln { fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .thin { fill: none; stroke: #000; stroke-width: 1.2; }
+      .dash { fill: none; stroke: #000; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .fill { fill: #000; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <g opacity="0.85">
+    <text class="i" x="390" y="40" font-size="22" text-anchor="end">No zero, no place value:</text>
+    <text class="i" x="390" y="72" font-size="22" text-anchor="end">every symbol has one value</text>
+    <rect class="thin" x="150" y="120" width="240" height="150" rx="4"/>
+    <path class="ln" d="M182 184 v-14 a10 10 0 1 1 10 -10 a6 6 0 1 1 -6 -6"/>
+    <path class="ln" d="M212 184 v-14 a10 10 0 1 1 10 -10 a6 6 0 1 1 -6 -6"/>
+    <path class="ln" d="M240 184 v-18 a12 12 0 0 1 24 0 v18"/>
+    <path class="ln" d="M280 150 v34"/>
+    <path class="ln" d="M294 150 v34"/>
+    <path class="ln" d="M308 150 v34"/>
+    <text class="t" x="270" y="240" font-size="24" text-anchor="middle">= 213</text>
+  </g>
+  <g opacity="0.75">
+    <text class="cap" x="390" y="400" font-size="15" text-anchor="end">BASE 60 (BABYLON)</text>
+    <text class="t" x="390" y="440" font-size="26" text-anchor="end">60 seconds, 60 minutes</text>
+    <circle class="ln" cx="300" cy="560" r="80"/>
+    <path class="ln" d="M300 560 L300 495 M300 560 L350 590"/>
+    <path class="thin" d="M300 484 v10 M300 626 v10 M224 560 h10 M366 560 h10"/>
+  </g>
+  <g opacity="0.65">
+    <text class="cap" x="390" y="760" font-size="15" text-anchor="end">MAYAN BASE 20</text>
+    <rect class="fill" x="250" y="790" width="46" height="9" rx="3"/>
+    <rect class="fill" x="250" y="806" width="46" height="9" rx="3"/>
+    <rect class="fill" x="250" y="822" width="46" height="9" rx="3"/>
+    <circle class="fill" cx="270" cy="778" r="5"/>
+    <circle class="fill" cx="290" cy="778" r="5"/>
+    <text class="t" x="390" y="880" font-size="24" text-anchor="end">= 17</text>
+  </g>
+</svg>

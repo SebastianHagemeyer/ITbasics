@@ -1177,9 +1177,44 @@
   }
 
   // ---------- routing ----------
+  // ---------- background art ----------
+  // The faint drawings down both edges of the page (h3.css body::before; the
+  // SVGs are in h3/deco/, made by build-deco.js). Each chapter gets a topic,
+  // listed in chapter order, and a few sets get their own. Anything else
+  // (home, sign-in) shows the front-page art.
+  const DECO_CHAPTERS = {
+    7:  ['number', 'primes', 'fractions', 'algebra', 'fractions', 'integers', 'geometry', 'stats', 'equations', 'measurement'],
+    8:  ['integers', 'geometry', 'fractions', 'pythagoras', 'algebra', 'fractions', 'equations', 'stats', 'graphs', 'geometry'],
+    9:  ['fractions', 'equations', 'pythagoras', 'graphs', 'measurement', 'indices', 'geometry', 'algebra', 'stats', 'quadratics'],
+    10: ['equations', 'geometry', 'indices', 'measurement', 'quadratics', 'pythagoras', 'quadratics', 'stats', 'stats', 'quadratics'],
+  };
+  const DECO_SETS = { '1a': 'ancient', '1b': 'digits' };
+  function decoTopic(h) {
+    let year, num;
+    if (h.startsWith('set-')) {
+      const id = h.slice(4), set = setById[id];
+      if (DECO_SETS[id]) return DECO_SETS[id];
+      if (!set) return 'home';
+      year = set.year || yearOfSetId(id);
+      num = Number((/Chapter\s+(\d+)/i.exec(set.chapter || '') || [])[1]);
+    } else if (h.startsWith('chapter-')) {
+      const m = /^(?:y(\d+)-)?(\d+)$/.exec(h.slice(8));
+      if (!m) return 'home';
+      year = m[1] ? Number(m[1]) : 7; num = Number(m[2]);
+    } else return 'home';
+    return (DECO_CHAPTERS[year] || [])[num - 1] || 'home';
+  }
+  function showDeco(h) {
+    const topic = decoTopic(h), b = document.body.style;
+    b.setProperty('--deco-l', `url("/h3/deco/${topic}-left.svg")`);
+    b.setProperty('--deco-r', `url("/h3/deco/${topic}-right.svg")`);
+  }
+
   function route() {
     const h = location.hash.replace(/^#/, '');
     const view = h === 'teacher' ? 'teacher' : 'home';
+    document.body.dataset.view = view; // h3.css hides the background art on the teacher grid
+    showDeco(h);
     document.querySelectorAll('nav a').forEach(a => a.setAttribute('aria-current', a.dataset.view === view ? 'page' : 'false'));
     // A link into a year that is not loaded yet (#set-y8-2c) loads it first.
     const needYear = h === 'teacher' ? null : yearOfSetId(h.replace(/^(set|chapter)-/, ''));

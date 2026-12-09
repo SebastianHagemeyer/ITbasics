@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -110 420 1110" width="420" height="1110">
+  <!-- H3 background art. Made by build-deco.js: edit that, not this file. -->
+  <defs>
+    <style>
+      .t  { font-family: Georgia, "Times New Roman", serif; }
+      .i  { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+      .m  { font-family: Consolas, "Courier New", monospace; }
+      .dv { font-family: "Nirmala UI", "Noto Sans Devanagari", "Mangal", serif; }
+      .ar { font-family: "Segoe UI", "Noto Naskh Arabic", "Arial", serif; }
+      .cap { font-family: Georgia, serif; font-size: 13px; letter-spacing: 1px; }
+      .ln { fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .thin { fill: none; stroke: #000; stroke-width: 1.2; }
+      .dash { fill: none; stroke: #000; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .fill { fill: #000; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <g opacity="0.9">
+    <text class="cap" x="30" y="30" font-size="15">INDEX LAWS</text>
+    <text class="i" x="30" y="80" font-size="30">aᵐ × aⁿ = aᵐ⁺ⁿ</text>
+    <text class="i" x="30" y="130" font-size="30">aᵐ ÷ aⁿ = aᵐ⁻ⁿ</text>
+    <text class="i" x="30" y="180" font-size="30">(aᵐ)ⁿ = aᵐⁿ</text>
+    <text class="i" x="30" y="230" font-size="30">a⁰ = 1</text>
+  </g>
+  <g opacity="0.8">
+    <text class="cap" x="30" y="360" font-size="15">POWERS OF TWO</text>
+    <text class="t" x="30" y="400" font-size="26">2, 4, 8, 16, 32, 64 …</text>
+    <text class="t" x="30" y="460" font-size="30">2³ = 2 × 2 × 2 = 8</text>
+    <text class="cap" x="30" y="600" font-size="15">SCIENTIFIC NOTATION</text>
+    <text class="t" x="30" y="646" font-size="30">3.2 × 10⁴ = 32 000</text>
+    <text class="t" x="30" y="700" font-size="30">5 × 10⁻³ = 0.005</text>
+  </g>
+  <g opacity="0.65">
+    <text class="t" x="30" y="840" font-size="30">√12 = 2√3</text>
+    <text class="t" x="30" y="910" font-size="30">√2 × √8 = 4</text>
+  </g>
+</svg>

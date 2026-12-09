@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -110 420 1110" width="420" height="1110">
+  <!-- H3 background art. Made by build-deco.js: edit that, not this file. -->
+  <defs>
+    <style>
+      .t  { font-family: Georgia, "Times New Roman", serif; }
+      .i  { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+      .m  { font-family: Consolas, "Courier New", monospace; }
+      .dv { font-family: "Nirmala UI", "Noto Sans Devanagari", "Mangal", serif; }
+      .ar { font-family: "Segoe UI", "Noto Naskh Arabic", "Arial", serif; }
+      .cap { font-family: Georgia, serif; font-size: 13px; letter-spacing: 1px; }
+      .ln { fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .thin { fill: none; stroke: #000; stroke-width: 1.2; }
+      .dash { fill: none; stroke: #000; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .fill { fill: #000; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <g opacity="0.85">
+    <text class="cap" x="390" y="30" font-size="15" text-anchor="end">TRIGONOMETRY</text>
+    <path class="ln" d="M120 260 L380 260 L380 70 Z"/>
+    <path class="thin" d="M368 260 v-12 h12"/>
+    <path class="thin" d="M170 260 a50 50 0 0 0 -8 -30"/>
+    <text class="i" x="178" y="248" font-size="20">θ</text>
+    <text class="i" x="250" y="292" font-size="18" text-anchor="middle">adjacent</text>
+    <text class="i" x="390" y="170" font-size="18" text-anchor="end">opp</text>
+    <text class="i" x="232" y="150" font-size="18" text-anchor="middle">hypotenuse</text>
+  </g>
+  <g opacity="0.8">
+    <text class="t" x="390" y="400" font-size="34" text-anchor="end">SOH CAH TOA</text>
+    <text class="i" x="390" y="470" font-size="26" text-anchor="end">sin θ = opp ⁄ hyp</text>
+    <text class="i" x="390" y="516" font-size="26" text-anchor="end">cos θ = adj ⁄ hyp</text>
+    <text class="i" x="390" y="562" font-size="26" text-anchor="end">tan θ = opp ⁄ adj</text>
+  </g>
+  <g opacity="0.65">
+    <text class="t" x="390" y="700" font-size="26" text-anchor="end">sin 30° = 0.5</text>
+    <text class="cap" x="390" y="780" font-size="15" text-anchor="end">BEARINGS</text>
+    <circle class="thin" cx="320" cy="860" r="50"/>
+    <path class="thin" d="M320 800 V920 M260 860 H380"/>
+    <path class="ln" d="M320 860 L360 830" marker-end="url(#arr)"/>
+    <text class="t" x="330" y="815" font-size="16">N</text>
+  </g>
+</svg>

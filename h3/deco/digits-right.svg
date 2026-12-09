@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -110 420 1110" width="420" height="1110">
+  <!-- H3 background art. Made by build-deco.js: edit that, not this file. -->
+  <defs>
+    <style>
+      .t  { font-family: Georgia, "Times New Roman", serif; }
+      .i  { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+      .m  { font-family: Consolas, "Courier New", monospace; }
+      .dv { font-family: "Nirmala UI", "Noto Sans Devanagari", "Mangal", serif; }
+      .ar { font-family: "Segoe UI", "Noto Naskh Arabic", "Arial", serif; }
+      .cap { font-family: Georgia, serif; font-size: 13px; letter-spacing: 1px; }
+      .ln { fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .thin { fill: none; stroke: #000; stroke-width: 1.2; }
+      .dash { fill: none; stroke: #000; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .fill { fill: #000; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <g opacity="0.9">
+    <text class="cap" x="390" y="30" font-size="15" text-anchor="end">PLACE VALUE</text>
+    <rect class="thin" x="110" y="50" width="280" height="110"/>
+    <path class="thin" d="M180 50 v110 M250 50 v110 M320 50 v110 M110 90 h280"/>
+    <text class="cap" x="145" y="78" font-size="14" text-anchor="middle">Th</text>
+    <text class="cap" x="215" y="78" font-size="14" text-anchor="middle">H</text>
+    <text class="cap" x="285" y="78" font-size="14" text-anchor="middle">T</text>
+    <text class="cap" x="355" y="78" font-size="14" text-anchor="middle">O</text>
+    <text class="t" x="145" y="138" font-size="34" text-anchor="middle">4</text>
+    <text class="t" x="215" y="138" font-size="34" text-anchor="middle">7</text>
+    <text class="t" x="285" y="138" font-size="34" text-anchor="middle">0</text>
+    <text class="t" x="355" y="138" font-size="34" text-anchor="middle">3</text>
+  </g>
+  <g opacity="0.8">
+    <text class="t" x="390" y="240" font-size="26" text-anchor="end">4703 =</text>
+    <text class="t" x="390" y="284" font-size="22" text-anchor="end">4 × 1000 + 7 × 100</text>
+    <text class="t" x="390" y="320" font-size="22" text-anchor="end">+ 0 × 10 + 3 × 1</text>
+  </g>
+  <g opacity="0.7">
+    <text class="i" x="390" y="440" font-size="24" text-anchor="end">× 10</text>
+    <text class="t" x="390" y="490" font-size="28" text-anchor="end">1 → 10 → 100 → 1000</text>
+    <text class="m" x="390" y="600" font-size="26" text-anchor="end">1 000 000</text>
+    <text class="cap" x="390" y="630" font-size="13" text-anchor="end">ONE MILLION</text>
+  </g>
+  <g opacity="0.6">
+    <text class="i" x="390" y="760" font-size="22" text-anchor="end">Al-Khwarizmi, about 825 CE</text>
+    <text class="i" x="390" y="800" font-size="22" text-anchor="end">Fibonacci, 1202</text>
+    <text class="m" x="390" y="880" font-size="30" text-anchor="end">2 0 2 6</text>
+  </g>
+</svg>
