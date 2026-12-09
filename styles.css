@@ -244,6 +244,35 @@ img { max-width: 100%; display: block; }
   overflow-x: auto;
 }
 
+/* Home hero: the program's output under the code. Pure black in both themes
+   on purpose: it is a terminal window, its own instrument, like Screen Lab. */
+.hero-term {
+  margin-top: 18px;
+  background: #000;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.hero-term-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 6px 10px 6px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase;
+  color: #9aa0b8;
+}
+.hero-term-run {
+  font: inherit; text-transform: none; letter-spacing: 0; cursor: pointer;
+  color: #e6e7ef; background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px; padding: 3px 10px;
+}
+.hero-term-run:hover { background: rgba(255, 255, 255, 0.16); }
+.hero-term-out {
+  margin: 0; padding: 12px 14px; min-height: 4.9em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92rem; line-height: 1.6; color: #e6e7ef; white-space: pre;
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
@@ -2522,58 +2551,6 @@ h2.step-toggle {
   margin: 48px 0 6px;
 }
 
-.module-feature {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: 28px;
-  background:
-    radial-gradient(ellipse at top right, rgba(var(--wash-rgb), 0.25), transparent 60%),
-    radial-gradient(ellipse at bottom left, rgba(var(--primary-rgb), 0.18), transparent 55%),
-    var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 32px 30px;
-  text-decoration: none;
-  color: var(--text);
-  margin-bottom: 28px;
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
-}
-.module-feature:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--primary);
-}
-
-.module-feature-body h2 {
-  font-size: 2rem;
-  margin: 8px 0 12px;
-  letter-spacing: -0.02em;
-}
-
-.module-feature-icon {
-  height: 1.45em;
-  width: auto;
-  vertical-align: -0.32em;
-  margin-left: 8px;
-  filter: drop-shadow(0 2px 4px rgba(20, 22, 50, 0.15));
-}
-
-.module-feature-code {
-  background: var(--code-bg);
-  color: var(--code-text);
-  border-radius: var(--radius-sm);
-  padding: 18px 20px;
-  margin: 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.92rem;
-  line-height: 1.55;
-  align-self: stretch;
-  white-space: pre;
-  overflow-x: auto;
-  position: relative;
-}
-
 .card-grid-small {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   margin-top: 18px;
@@ -2869,9 +2846,6 @@ h2.step-toggle {
    Responsive: modules + freeplay
    ====================================================================== */
 @media (max-width: 860px) {
-  .module-feature { grid-template-columns: 1fr; padding: 26px 22px; }
-  .module-feature-body h2 { font-size: 1.6rem; }
-  .module-feature-code { font-size: 0.85rem; }
   .fp-options { grid-template-columns: 1fr; }
   .freeplay-toolbar { flex-direction: column; align-items: stretch; }
   .freeplay-stats { justify-content: flex-start; }

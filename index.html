@@ -180,39 +180,35 @@
             <a href="/freeplay/" class="btn btn-ghost">Play Freeplay</a>
           </div>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <pre class="code-preview"><span class="c-comment"># Your first program</span>
+        <div class="hero-art">
+          <pre class="code-preview" aria-hidden="true"><span class="c-comment"># Your first program</span>
 <span class="c-keyword">print</span>(<span class="c-string">"Hello, Hallam!"</span>)
 
 <span class="c-keyword">import</span> random
 year <span class="c-op">=</span> random.randint(<span class="c-num">1</span>, <span class="c-num">12</span>)
+<span class="c-keyword">print</span>(<span class="c-string">"Year"</span>, year)
 
 <span class="c-comment"># A quick decision</span>
 <span class="c-keyword">if</span> year <span class="c-op">&gt;=</span> <span class="c-num">7</span>:
     <span class="c-keyword">print</span>(<span class="c-string">"You can code."</span>)</pre>
+          <!-- The program above, "run" in plain JavaScript on every visit: a new
+               random year each time, and "You can code." only when it is 7 or
+               more. No Python is loaded, so the home page stays quick. -->
+          <div class="hero-term">
+            <div class="hero-term-bar">
+              <span>Output</span>
+              <button type="button" class="hero-term-run" id="hero-run">Run again</button>
+            </div>
+            <pre class="hero-term-out" id="hero-out">Hello, Hallam!
+Year 7
+You can code.</pre>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="container section homework-panel" id="homework-panel" hidden></section>
 
-    <section class="container section">
-      <a class="module-feature" href="/freeplay/">
-        <div class="module-feature-body">
-          <p class="eyebrow">New</p>
-          <h2>Freeplay <svg class="module-feature-icon" viewBox="0 0 64 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M16 4 C8 4 4 12 4 18 C4 28 8 32 14 32 L20 32 L22 26 L42 26 L44 32 L50 32 C56 32 60 28 60 18 C60 12 56 4 48 4 Z" fill="#1C4587"/><path d="M16 4 C9 4 5 11 4 18 C5 14 8 10 13 8 Z" fill="#FFFFFF" opacity="0.18"/><rect x="11" y="14.5" width="11" height="3" rx="0.9" fill="#FFEE00"/><rect x="15" y="10.5" width="3" height="11" rx="0.9" fill="#FFEE00"/><circle cx="44" cy="12" r="2.5" fill="#FFEE00"/><circle cx="50" cy="18" r="2.5" fill="#FFEE00"/><circle cx="44" cy="24" r="2.5" fill="#FFEE00"/><circle cx="38" cy="18" r="2.5" fill="#FFEE00"/></svg></h2>
-          <p class="lead">160+ random coding scenarios, one question at a time. Pick an answer and you see instantly whether you got it right, with the correct answer and a short explanation.</p>
-          <span class="btn btn-primary">Start Freeplay <span class="arrow" aria-hidden="true"></span></span>
-        </div>
-        <pre class="module-feature-code" aria-hidden="true"><span class="c-comment"># What does this print?</span>
-<span class="c-keyword">print</span>(<span class="c-string">"ha"</span> * <span class="c-num">3</span>)
-
-<span class="c-comment"># A. ha 3</span>
-<span class="c-comment"># B. hahaha</span>
-<span class="c-comment"># C. ha ha ha</span>
-<span class="c-comment"># D. Error</span></pre>
-      </a>
-    </section>
   </main>
 
   <!-- include: footer -->
@@ -291,5 +287,32 @@ year <span class="c-op">=</span> random.randint(<span class="c-num">1</span>, <s
   <script src="/xp.js"></script>
   <script src="/xp-fx.js"></script>
   <script src="/homework.js"></script>
+  <script>
+    // Hero terminal: the hero program's output, with a fresh randint(1, 12)
+    // every visit and on Run again. Lines appear one at a time, like a real
+    // run; with reduced motion they all appear at once.
+    (function () {
+      var out = document.getElementById("hero-out");
+      var btn = document.getElementById("hero-run");
+      if (!out || !btn) return;
+      var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var timers = [];
+      function run() {
+        timers.forEach(clearTimeout); timers = [];
+        var year = 1 + Math.floor(Math.random() * 12);
+        var lines = ["Hello, Hallam!", "Year " + year];
+        if (year >= 7) lines.push("You can code.");
+        if (calm) { out.textContent = lines.join("\n"); return; }
+        out.textContent = "";
+        lines.forEach(function (line, i) {
+          timers.push(setTimeout(function () {
+            out.textContent += (i ? "\n" : "") + line;
+          }, 250 + i * 350));
+        });
+      }
+      btn.addEventListener("click", run);
+      run();
+    })();
+  </script>
 </body>
 </html>
