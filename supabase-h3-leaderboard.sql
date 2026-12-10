@@ -7,8 +7,8 @@
 --
 -- What a student can see, and nothing more:
 --   * Signed-in students only: the call needs a code that is on the roster.
---   * Names as first name plus surname initial, the class, and the count.
---     Never answers, never codes.
+--   * Names as first name plus surname initial, the class, the icon they
+--     picked (house and shape) and the count. Never answers, never codes.
 --   * My class: everyone in your class. Whole school: the top 10 (anyone on
 --     0 is left off) plus your own place.
 --
@@ -443,11 +443,14 @@ on conflict (set_id) do update set questions = excluded.questions;
 -- /generated
 
 
+drop function if exists h3_leaderboard(text, text, text);
 create or replace function h3_leaderboard(p_code text, p_scope text, p_period text)
 returns table (
   place    int,
   name     text,
   class    text,
+  house    text,
+  icon     text,
   correct  int,
   is_me    boolean
 )
@@ -477,7 +480,7 @@ begin
 
   return query
   with who as (
-    select r.code, r.first_name, r.last_name, r.class
+    select r.code, r.first_name, r.last_name, r.class, r.house, r.icon
     from h3_roster r
     where case when v_school then r.class not in ('TEST', 'TEACHER') else r.class = v_class end
        or r.code = v_code
@@ -502,7 +505,7 @@ begin
   board as (
     select w.code,
            trim(w.first_name || ' ' || left(w.last_name, 1)) as nm,
-           w.class as cls,
+           w.class as cls, w.house as hs, w.icon as ic,
            coalesce(t.n, 0) as n
     from who w
     left join totals t on t.code = w.code
@@ -511,7 +514,7 @@ begin
     select (rank() over (order by b.n desc))::int as pl, b.*
     from board b
   )
-  select k.pl, k.nm, k.cls, k.n, k.code = v_code
+  select k.pl, k.nm, k.cls, k.hs, k.ic, k.n, k.code = v_code
   from ranked k
   where not v_school or (k.pl <= 10 and k.n > 0) or k.code = v_code
   order by k.pl, k.nm;

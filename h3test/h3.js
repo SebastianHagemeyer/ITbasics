@@ -10,7 +10,7 @@
  * The browser never reads the H3 tables directly. Everything goes through the
  * security definer functions in supabase-h3.sql.
  *
- * Routes: #home (welcome), #chapter-<id>, #set-<id>, #leaderboard, #teacher.
+ * Routes: #home (welcome), #chapter-<id>, #set-<id>, #leaderboard, #profile, #teacher.
  */
 (() => {
   "use strict";
@@ -395,7 +395,7 @@
   }
 
   function enterAs(row) {
-    state.me = { code: row.code, first_name: row.first_name, last_name: row.last_name, class: row.class };
+    state.me = meFrom(row);
     store(LS_SESSION, state.me);
     loadLocal();
     state.results = merge(row.sets || {}, state.results);
@@ -406,6 +406,9 @@
     saveCloud();
     if (!location.hash || location.hash === '#home') route(); else location.hash = '#home';
   }
+
+  const meFrom = (row) => ({ code: row.code, first_name: row.first_name, last_name: row.last_name, class: row.class,
+    house: row.house || '', icon: row.icon || '' });
 
   function signOut() {
     store(LS_SESSION, null);
@@ -419,6 +422,7 @@
     if (state.me) {
       who.hidden = false;
       document.getElementById('who-name').textContent = state.me.first_name || state.me.code;
+      document.getElementById('who-pic').innerHTML = avatarFor(state.me, 26);
       chip.hidden = !chip.classList.contains('warn');
     } else {
       who.hidden = true;
@@ -923,11 +927,112 @@
           code: 'DEMO' + String(n + 1).padStart(3, '0'),
           first_name: first[i], last_name: last[(i * 7 + ci) % 20], class: cls,
           notes_issued: Math.floor(rnd() * 3), sets: res,
+          house: AV ? AV.HOUSES[(n * 3 + ci) % 4].id : '', icon: AV && n % 5 !== 4 ? AV.SHAPES[(n * 7) % 13].id : '',
           updated_at: reach ? new Date(Date.now() - Math.floor(rnd() * 14) * 86400000).toISOString() : null,
         });
       }
     });
     return rows;
+  }
+
+  // ---------- icons (house colour + shape) ----------
+  // The drawings and houses are the IT site's own (avatars.js), so a student
+  // looks the same on both sites. Stored on the roster row as house and icon.
+  // Before they pick, their initial shows on a house disc.
+  const AV = window.ITAvatars || null;
+  function avatarFor(r, size) {
+    if (!AV || !r) return '';
+    return AV.render({ shape: r.icon || null, house: r.house || AV.DEFAULT_HOUSE }, r.first_name || r.name || r.code, size);
+  }
+  // The eight earned shapes unlock with green notes here (H3 has no levels):
+  // the gem with your first note, the Level 4 ones at 2, robot at 3, crown at 5.
+  const notesToUnlock = (shapeId) => AV ? Math.max(0, AV.requiredLevel(shapeId) - 2) : 0;
+  let avatarFlash = 0;
+
+  function viewProfile() {
+    if (!AV) { app.innerHTML = `<div class="narrow"><p class="lede">Icons couldn't load. Try reloading the page.</p></div>`; return; }
+    // Unlocks count green notes from every year with work in it, so load those years first.
+    const years = [...new Set(Object.keys(state.results || {}).map(yearOfSetId))].filter(y => YEARS.includes(y) && !yearLoaded[y]);
+    if (years.length) {
+      app.innerHTML = `<div class="narrow"><p class="lede">Loading...</p></div>`;
+      Promise.all(years.map(loadYear)).then(() => { if (location.hash === '#profile') viewProfile(); });
+      return;
+    }
+    const notes = Notes.summary(SETS, state.results).earned;
+    const me = state.me;
+    const house = AV.HOUSES.find(h => h.id === me.house);
+    app.innerHTML = `
+      <div class="narrow">
+        <h2>My icon</h2>
+        <p class="lede">It sits next to your name on the leaderboard. Tap anything to change it: it saves straight away.</p>
+        <div class="av-preview">
+          ${avatarFor(me, 76)}
+          <div class="av-preview-text">
+            <strong>${esc(me.first_name || me.code)}${me.class ? ` · ${esc(me.class)}` : ''}</strong>
+            <span>${me.icon && house ? esc(house.name) : 'No icon picked yet, so your initial shows instead.'}</span>
+          </div>
+          <span class="av-saved" id="av-saved" role="status"></span>
+        </div>
+        <h3 class="av-label">House colour</h3>
+        <div class="av-houses" role="radiogroup" aria-label="House colour">${AV.HOUSES.map(h => `
+          <button type="button" class="av-house" role="radio" aria-checked="${h.id === me.house}" data-house="${h.id}">
+            <span class="av-dot" style="background:${h.colour}"></span>${esc(h.name)}</button>`).join('')}
+        </div>
+        <h3 class="av-label">Icon</h3>
+        <p class="key-meta">Eight unlock with green notes. You have ${notes}.</p>
+        <div class="av-grid" role="radiogroup" aria-label="Icon">${AV.SHAPES.map(sh => {
+          const need = notesToUnlock(sh.id), shut = notes < need;
+          return `<button type="button" class="av-choice${shut ? ' locked' : ''}" role="radio" aria-checked="${sh.id === me.icon}"
+            ${shut ? 'aria-disabled="true"' : ''} data-shape="${sh.id}" title="${esc(shut ? `${sh.label}: unlocks at ${need} green note${need === 1 ? '' : 's'}` : sh.label)}">
+            ${AV.svg(sh.id, me.house || AV.DEFAULT_HOUSE, 44)}
+            ${shut ? `<span class="av-lock">${need} ${noteIcon}</span>` : ''}
+            <span class="av-choice-label">${esc(sh.label)}</span></button>`;
+        }).join('')}
+        </div>
+      </div>`;
+    app.querySelector('.narrow').addEventListener('click', (e) => {
+      const hb = e.target.closest('[data-house]'), sb = e.target.closest('[data-shape]');
+      if (!hb && !sb) return;
+      const next = { house: me.house || AV.DEFAULT_HOUSE, icon: me.icon || '' };
+      if (hb) next.house = hb.dataset.house;
+      if (sb) {
+        const need = notesToUnlock(sb.dataset.shape);
+        if (notes < need) { flashAvatar(`Earn ${need} green note${need === 1 ? '' : 's'} to unlock this one`, 'info'); return; }
+        // Tapping the one you have takes it off again, back to your initial.
+        next.icon = next.icon === sb.dataset.shape ? '' : sb.dataset.shape;
+      }
+      saveAvatar(next);
+    });
+  }
+  function flashAvatar(text, tone) {
+    const el = document.getElementById('av-saved');
+    if (!el) return;
+    el.textContent = text; el.className = 'av-saved show' + (tone ? ' ' + tone : '');
+    clearTimeout(avatarFlash);
+    avatarFlash = setTimeout(() => { el.textContent = ''; el.className = 'av-saved'; }, 2600);
+  }
+  async function saveAvatar(next) {
+    const before = { house: state.me.house, icon: state.me.icon };
+    Object.assign(state.me, next);
+    store(LS_SESSION, state.me);
+    Object.keys(boardCache).forEach(k => delete boardCache[k]);
+    renderWho();
+    viewProfile();
+    // ?demo is for trying things out: the pick stays in this browser.
+    if (DEMO) { flashAvatar('Saved in this browser only (demo)', 'ok'); return; }
+    try {
+      if (!db) throw new Error('offline');
+      const res = await db.rpc('h3_set_avatar', { p_code: state.me.code, p_house: next.house, p_icon: next.icon });
+      if (res.error) throw res.error;
+      flashAvatar('Saved', 'ok');
+    } catch (e) {
+      // Not saved: put it back, so the page never shows a pick the leaderboard doesn't have.
+      Object.assign(state.me, before);
+      store(LS_SESSION, state.me);
+      renderWho();
+      if (location.hash === '#profile') viewProfile();
+      flashAvatar(/h3_set_avatar|PGRST202|Could not find/i.test(String(e && (e.message || e.code))) ? "Icons aren't switched on yet. Check back soon." : niceError(e), 'warn');
+    }
   }
 
   // ---------- leaderboard ----------
@@ -964,9 +1069,9 @@
     const myClass = DEMO_CLASSES[0];
     const today = period === 'today';
     const since = today ? new Date().setHours(0, 0, 0, 0) : 0, until = today ? Date.now() + 600000 : Infinity;
-    const me = { first_name: state.me.first_name, last_name: state.me.last_name, class: myClass, sets: state.results, me: true };
+    const me = { first_name: state.me.first_name, last_name: state.me.last_name, class: myClass, house: state.me.house, icon: state.me.icon, sets: state.results, me: true };
     const board = demoRows.concat([me]).filter(r => scope === 'school' || r.class === myClass).map(r => ({
-      name: `${r.first_name} ${(r.last_name || '').slice(0, 1)}`.trim(), class: r.class,
+      name: `${r.first_name} ${(r.last_name || '').slice(0, 1)}`.trim(), class: r.class, house: r.house, icon: r.icon,
       correct: countCorrect(r.sets, since, until), is_me: !!r.me,
     }));
     board.sort((a, b) => b.correct - a.correct || a.name.localeCompare(b.name));
@@ -1044,7 +1149,7 @@
     const row = (r) => `
       <li class="lb-row${r.is_me ? ' is-me' : ''}${r.place <= 3 && r.correct > 0 ? ' top' + r.place : ''}">
         <span class="lb-place">${r.place}</span>
-        <span class="lb-name">${esc(r.name)}${r.is_me ? ' <span class="lb-you">You</span>' : ''}</span>
+        <span class="lb-name"><span class="lb-pic">${avatarFor({ house: r.house, icon: r.icon, first_name: r.name }, 30)}</span><span class="lb-nm">${esc(r.name)}</span>${r.is_me ? '<span class="lb-you">You</span>' : ''}</span>
         ${school ? `<span class="lb-class">${esc(r.class)}</span>` : ''}
         <span class="lb-count"><b>${r.correct}</b> right</span>
       </li>`;
@@ -1318,7 +1423,7 @@
             return `<td class="cell"><button class="${k}" type="button" data-cls-chap="${esc(cls)}" data-chap="${esc(c.num)}" title="${esc(c.name)}: ${t.done} of ${t.total} sub-chapters done">${tried || t.done ? `${t.done}/${t.total}` : '-'}</button></td>`;
           }).join('');
       const rowsHtml = list.map(r => `<tr class="${r.owed ? 'is-owed' : ''}">
-        <td class="t-name">${esc(fullName(r))} <span class="key-meta mono">${esc(r.code)}</span></td>
+        <td class="t-name"><span class="t-pic">${avatarFor(r, 22)}</span>${esc(fullName(r))} <span class="key-meta mono">${esc(r.code)}</span></td>
         <td>${r.done}</td>
         <td><div class="row-actions">
           <span class="t-notes" title="${r.earned} earned, ${r.notes_issued || 0} handed out"><b>${r.earned}</b> / ${r.notes_issued || 0}</span>
@@ -1577,7 +1682,7 @@
 
   function route() {
     const h = location.hash.replace(/^#/, '');
-    const view = h === 'teacher' ? 'teacher' : h === 'leaderboard' ? 'leaderboard' : 'home';
+    const view = h === 'teacher' ? 'teacher' : h === 'leaderboard' ? 'leaderboard' : h === 'profile' ? 'profile' : 'home';
     document.body.dataset.view = view; // h3.css hides the background art on the teacher grid
     showDeco(h);
     document.querySelectorAll('nav a').forEach(a => a.setAttribute('aria-current', a.dataset.view === view ? 'page' : 'false'));
@@ -1594,6 +1699,7 @@
     if (h === 'teacher') viewTeacher();
     else if (!state.me) viewSignin(db ? '' : "H3 can't reach its database right now. Check your connection and reload.", !db);
     else if (h === 'leaderboard') viewBoard();
+    else if (h === 'profile') viewProfile();
     else if (h.startsWith('set-')) viewSet(h.slice(4));
     else if (h.startsWith('chapter-')) viewChapter(h.slice(8));
     else viewHome();
@@ -1654,7 +1760,7 @@
       const row = res && !res.error && (Array.isArray(res.data) ? res.data[0] : res.data);
       if (res && !res.error && !row) { signOut(); return; }   // taken off the roster
       if (!row) { setChip('Saved on this device only', 'warn'); state.mode = 'local'; return; }
-      state.me = { code: row.code, first_name: row.first_name, last_name: row.last_name, class: row.class };
+      state.me = meFrom(row);
       store(LS_SESSION, state.me);
       state.results = merge(row.sets || {}, state.results);
       saveLocal();

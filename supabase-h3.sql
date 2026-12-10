@@ -41,6 +41,12 @@ create table if not exists h3_results (
   updated_at  timestamptz not null default now()
 );
 
+-- Each student's leaderboard icon: their house colour and a shape, the same
+-- set as the IT site (avatars.js). Empty until they pick; added later, so
+-- re-running this file adds the columns to an existing roster.
+alter table h3_roster add column if not exists house text not null default '';
+alter table h3_roster add column if not exists icon  text not null default '';
+
 alter table h3_roster  enable row level security;
 alter table h3_results enable row level security;
 -- No policies on purpose, and no table rights for the browser roles.
@@ -98,12 +104,16 @@ $$;
 
 
 -- Sign in: the one student whose code was typed, with their saved work.
+-- (Dropped first: create or replace cannot add columns to what it returns.)
+drop function if exists h3_signin(text);
 create or replace function h3_signin(p_code text)
 returns table (
   code        text,
   first_name  text,
   last_name   text,
   class       text,
+  house       text,
+  icon        text,
   sets        jsonb
 )
 language sql
@@ -111,10 +121,38 @@ security definer
 set search_path = public
 stable
 as $$
-  select r.code, r.first_name, r.last_name, r.class, coalesce(s.sets, '{}'::jsonb)
+  select r.code, r.first_name, r.last_name, r.class, r.house, r.icon, coalesce(s.sets, '{}'::jsonb)
   from h3_roster r
   left join h3_results s on s.code = r.code
   where r.code = upper(trim(p_code));
+$$;
+
+
+-- A student picks their icon: a house and a shape (either may be empty).
+-- Only the four house ids and a plain lowercase shape id are accepted; the
+-- page draws the shape, so an id it doesn't know just shows their initial.
+create or replace function h3_set_avatar(p_code text, p_house text, p_icon text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_house text := lower(trim(coalesce(p_house, '')));
+  v_icon  text := lower(trim(coalesce(p_icon, '')));
+begin
+  if v_house not in ('', 'marram', 'dulaiwurrung', 'walert', 'bundaban') then
+    raise exception 'That is not a house.';
+  end if;
+  if v_icon !~ '^[a-z]{0,20}$' then
+    raise exception 'That is not an icon.';
+  end if;
+  update h3_roster set house = v_house, icon = v_icon where code = upper(trim(coalesce(p_code, '')));
+  if not found then
+    raise exception 'That code is not on the H3 list.';
+  end if;
+  return true;
+end;
 $$;
 
 
@@ -155,12 +193,15 @@ $$;
 
 
 -- Staff: everyone on the roster with their work and green notes issued.
+drop function if exists h3_overview(text);
 create or replace function h3_overview(p_key text)
 returns table (
   code          text,
   first_name    text,
   last_name     text,
   class         text,
+  house         text,
+  icon          text,
   notes_issued  int,
   sets          jsonb,
   updated_at    timestamptz
@@ -175,7 +216,7 @@ begin
     raise exception 'Not a staff key.';
   end if;
   return query
-    select r.code, r.first_name, r.last_name, r.class, r.notes_issued,
+    select r.code, r.first_name, r.last_name, r.class, r.house, r.icon, r.notes_issued,
            coalesce(s.sets, '{}'::jsonb), s.updated_at
     from h3_roster r
     left join h3_results s on s.code = r.code
@@ -274,6 +315,7 @@ revoke all on function h3_t(jsonb)                        from public, anon, aut
 revoke all on function h3_merge(jsonb, jsonb)             from public, anon, authenticated;
 revoke all on function h3_signin(text)                    from public;
 revoke all on function h3_save(text, jsonb)               from public;
+revoke all on function h3_set_avatar(text, text, text)    from public;
 revoke all on function h3_overview(text)                  from public;
 revoke all on function h3_add_students(text, jsonb)       from public;
 revoke all on function h3_remove_student(text, text)      from public;
@@ -281,6 +323,7 @@ revoke all on function h3_set_issued(text, text, int)     from public;
 
 grant execute on function h3_signin(text)                 to anon, authenticated;
 grant execute on function h3_save(text, jsonb)            to anon, authenticated;
+grant execute on function h3_set_avatar(text, text, text) to anon, authenticated;
 grant execute on function h3_overview(text)               to anon, authenticated;
 grant execute on function h3_add_students(text, jsonb)    to anon, authenticated;
 grant execute on function h3_remove_student(text, text)   to anon, authenticated;
