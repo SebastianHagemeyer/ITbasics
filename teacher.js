@@ -155,7 +155,7 @@
         : null;
       var sc = window.HWStatus.moduleScore(key, rows, ansRow ? ansRow.answers : null);
       var detail = sc.attempted ? window.HWStatus.scoreNote(key, sc) : "no attempt";
-      return { pct: sc.pct, completed: sc.pct === 100, detail: detail };
+      return { pct: sc.pct, completed: sc.pct === 100, attempted: sc.attempted, detail: detail };
     };
   }
 
@@ -238,29 +238,55 @@
       if (submitted) bits.push("submitted " + short(subWhen));
       else if (p) bits.push("last active " + short(actWhen));
       else bits.push("not started");
-      return { pct: pct, completed: submitted, detail: bits.join(" · ") };
+      return { pct: pct, completed: submitted, attempted: Boolean(p), detail: bits.join(" · ") };
     };
   }
 
-  // Homework: "Completed" means every item done; the % is items done, and
-  // the detail lists each item's status (✓ done, ~ started, ✗ not started).
+  // How far through one homework item a student is, 0-100. Modules use the
+  // shared module score (so a 97% test shows as 97, not 0); assignments use
+  // the same draft-progress % as their own view (best track for the Pet
+  // Project); a coding challenge is all or nothing.
+  function homeworkItemPct(item, bundle, status) {
+    if (status === "done") return 100;
+    if (item.type === "module") {
+      var m = window.HWStatus.MODULE_RULES[item.key];
+      if (!m) return 0;
+      var ans = m.answers ? (bundle.answers || {})[m.answers.name] : null;
+      return window.HWStatus.moduleScore(item.key, bundle.attempts || [], ans).pct;
+    }
+    if (item.type === "assignment") {
+      var a = (bundle.assignments || {})[item.key];
+      if (!a || !a.progress) return 0;
+      return ASSIGNMENT_TASKS
+        .filter(function (t) { return t.assignment === item.key; })
+        .reduce(function (best, t) { return Math.max(best, t.compute({ progress: a.progress }).pct); }, 0);
+    }
+    return 0;
+  }
+
+  // Homework: "Completed" means every item done; the % is the average of each
+  // item's real progress, and the detail lists each item's status
+  // (✓ done, ~ started, ✗ not started) with its % when part-way.
   function computeHomework(hw) {
     return function (bundle) {
       bundle = bundle || {};
       var items = hw.items || [];
-      var done = 0, started = 0;
+      var done = 0, started = 0, pctSum = 0;
       var bits = items.map(function (item) {
         var status = window.HWStatus.itemStatus(item, bundle);
+        var itemPct = homeworkItemPct(item, bundle, status);
+        pctSum += itemPct;
         if (status === "done") done++;
         if (status === "started") started++;
-        var mark = status === "done" ? "✓" : status === "started" ? "~" : "✗";
+        var mark = status === "done" ? "✓" : status === "started" ? "~ " + itemPct + "%" : "✗";
         var short = window.HWStatus.itemLabel(item).replace(/\s*\(.*\)$/, "");
         return short + " " + mark;
       });
       return {
-        pct: items.length ? Math.round((done / items.length) * 100) : 0,
+        pct: items.length ? Math.round(pctSum / items.length) : 0,
         completed: items.length > 0 && done === items.length,
-        detail: bits.join(" · ") + (started ? "" : "")
+        attempted: done + started > 0,
+        detail: bits.join(" · ")
       };
     };
   }
@@ -302,7 +328,7 @@
       var prog = await sb().from("assignment_progress")
         .select("*").in("student_code", codes);
       if (!prog.error) (prog.data || []).forEach(function (r) {
-        bundle(r.student_code).assignments[r.assignment] = { submitted: Boolean(r.submitted_at) };
+        bundle(r.student_code).assignments[r.assignment] = { submitted: Boolean(r.submitted_at), progress: r };
       });
     }
 
@@ -406,6 +432,8 @@
   }
 
   // ---- Rendering ------------------------------------------------------------
+  var STATUS_TEXT = { done: "Done", attempted: "Attempted", none: "Not started" };
+  var STATUS_CLASS = { done: "teacher-yes", attempted: "teacher-part", none: "teacher-no" };
   var lastRows = []; // for CSV export
   var lastTask = null;
   var lastClass = null;
@@ -414,18 +442,23 @@
     var head = el("teacher-head");
     var body = el("teacher-body");
     head.innerHTML =
-      '<tr><th>#</th><th>Student</th><th>Code</th><th>Completed</th>' +
+      '<tr><th>#</th><th>Student</th><th>Code</th><th>Status</th>' +
       '<th>% completed</th><th>Detail</th></tr>';
     body.innerHTML = "";
 
     var rows = data.students.map(function (s) {
       var r = task.compute(data.byStudent[s.code] || []);
+      // Done (green), Attempted (yellow: started but not finished), or
+      // Not started (red). Tasks that don't report attempted fall back on
+      // any % above zero.
+      var status = r.completed ? "done" : (r.attempted || r.pct > 0) ? "attempted" : "none";
       return {
         code: s.code,
         first_name: s.first_name,
         last_name: s.last_name,
         class: s.class,
         completed: r.completed,
+        status: status,
         pct: r.pct,
         detail: r.detail
       };
@@ -440,9 +473,8 @@
         '<td class="col-rank">' + (i + 1) + '</td>' +
         '<td>' + escapeHtml(r.first_name) + ' ' + escapeHtml(r.last_name) + '</td>' +
         '<td><code>' + escapeHtml(r.code) + '</code></td>' +
-        '<td class="' + (r.completed ? 'teacher-yes' : 'teacher-no') + '">' +
-          (r.completed ? 'Yes' : 'No') + '</td>' +
-        '<td><strong>' + r.pct + '%</strong></td>' +
+        '<td class="' + STATUS_CLASS[r.status] + '">' + STATUS_TEXT[r.status] + '</td>' +
+        '<td class="' + STATUS_CLASS[r.status] + '">' + r.pct + '%</td>' +
         '<td class="teacher-detail">' + escapeHtml(r.detail) + '</td>';
       body.appendChild(tr);
       // Assignment views and answer-bearing modules: click a student to see
@@ -466,7 +498,7 @@
       }
     });
 
-    var doneCount = rows.filter(function (r) { return r.completed; }).length;
+    function countOf(st) { return rows.filter(function (r) { return r.status === st; }).length; }
     var avg = rows.length
       ? Math.round(rows.reduce(function (t, r) { return t + r.pct; }, 0) / rows.length)
       : 0;
@@ -474,7 +506,9 @@
     summary.hidden = false;
     summary.innerHTML =
       '<strong>' + escapeHtml(task.label) + '</strong> &middot; ' + escapeHtml(cls) + ': ' +
-      doneCount + ' of ' + rows.length + ' completed &middot; class average ' + avg + '%';
+      countOf("done") + ' of ' + rows.length + ' completed, ' +
+      countOf("attempted") + ' attempted, ' + countOf("none") + ' not started' +
+      ' &middot; class average ' + avg + '%';
 
     el("teacher-status").textContent = "";
   }
@@ -553,14 +587,17 @@
   }
 
   function buildCsv() {
-    var header = ["Code", "First name", "Last name", "Class", "Task", "Completed", "Percent"];
+    // Status goes last so anything already importing by column position
+    // still finds Completed and Percent where they were.
+    var header = ["Code", "First name", "Last name", "Class", "Task", "Completed", "Percent", "Status"];
     var lines = [header.map(csvCell).join(",")];
     lastRows.forEach(function (r) {
       lines.push([
         r.code, r.first_name, r.last_name, r.class,
         lastTask ? lastTask.label : "",
         r.completed ? "Yes" : "No",
-        r.pct
+        r.pct,
+        STATUS_TEXT[r.status]
       ].map(csvCell).join(","));
     });
     return lines.join("\n");

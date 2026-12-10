@@ -4192,8 +4192,9 @@ details.callout-collapse .callout-body p:last-child { margin-bottom: 0; }
 .table-wrap { overflow-x: auto; }
 .teacher-table td, .teacher-table th { white-space: nowrap; }
 .teacher-table .col-rank { color: var(--muted); }
-.teacher-yes { color: #1f9d55; font-weight: 700; }
-.teacher-no { color: #c0392b; font-weight: 700; }
+.teacher-yes { color: var(--success-text); font-weight: 700; }
+.teacher-part { color: var(--ink-warm); font-weight: 700; }
+.teacher-no { color: var(--danger); font-weight: 700; }
 .teacher-detail { color: var(--muted); white-space: normal; }
 
 /* Documentation page (/docs) */
