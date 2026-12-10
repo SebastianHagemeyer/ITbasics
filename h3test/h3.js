@@ -1048,7 +1048,6 @@
     const p = load(LS_BOARD, true) || {};
     return { scope: p.scope === 'school' ? 'school' : 'class', period: p.period === 'today' ? 'today' : 'all' };
   }
-  const ordinal = (n) => n + (['st', 'nd', 'rd'][((n + 90) % 100 - 10) % 10 - 1] || 'th');
   const peopleIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="currentColor"/><circle cx="17" cy="9" r="2.6" fill="currentColor"/><path d="M2.5 19c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6zM15.6 13.6c3 0 5.3 1.8 5.9 5.4h-4.3" fill="currentColor"/></svg>';
   const globeIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg>';
 
@@ -1139,13 +1138,6 @@
     const list = rows.filter(r => r.correct > 0 && !outside(r));
     const zeros = school ? 0 : rows.filter(r => r.correct === 0 && !r.is_me).length;
 
-    let line;
-    if (!me) line = '';
-    else if (me.correct === 0) line = `Get a question right${when} to get on the board.`;
-    else {
-      const tied = rows.filter(r => r.place === me.place).length > 1;
-      line = `You're ${tied ? 'equal ' : ''}${ordinal(me.place)} ${school ? 'in the school' : 'in your class'}${when}, with ${me.correct} right.`;
-    }
     const row = (r) => `
       <li class="lb-row${r.is_me ? ' is-me' : ''}${r.place <= 3 && r.correct > 0 ? ' top' + r.place : ''}">
         <span class="lb-place">${r.place}</span>
@@ -1159,7 +1151,6 @@
       return;
     }
     el.innerHTML = `
-      ${line ? `<p class="lb-me">${esc(line)}</p>` : ''}
       <ol class="lb-list${school ? '' : ' no-class'}">
         ${list.map(row).join('')}
         ${me && outside(me) ? `<li class="lb-gap" aria-hidden="true">...</li>${row(me)}` : ''}
