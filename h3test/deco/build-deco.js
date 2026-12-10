@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* Builds the H3 background art: one left and one right SVG per topic, into
- * this folder (h3/deco/<topic>-left.svg, <topic>-right.svg).
+ * this folder (h3test/deco/<topic>-left.svg, <topic>-right.svg).
  *
- *   node h3/deco/build-deco.js
+ *   node h3test/deco/build-deco.js
  *
  * h3.css uses the SVGs as MASKS, so only shapes and opacity matter: the colour
  * comes from the --deco token there, which follows light and dark. Each side

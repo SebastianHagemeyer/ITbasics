@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- include: head-top -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- We do our own light/dark, driven by data-theme (see the script below).
+       This tells the browser so, so it does not run its own "force dark" over
+       the top: without it some mobile browsers auto-darken the light theme's
+       backgrounds while leaving our dark text dark, which is dark-on-dark. The
+       CSS color-scheme property says the same thing, but a few browsers only
+       act on the meta tag. -->
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    // Decide the theme before the page paints, or a dark-mode student gets a
+    // white flash on every single navigation. This has to be inline and it has
+    // to be here: app.js loads at the end of <body>, which is far too late.
+    // It is also the only place prefers-color-scheme is read, so the stylesheet
+    // needs just one dark block instead of two that can drift apart.
+    (function () {
+      try {
+        var saved = localStorage.getItem("itbasics-theme");
+        var dark = saved
+          ? saved === "dark"
+          : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (dark) document.documentElement.dataset.theme = "dark";
+      } catch (e) {
+        /* Private browsing can throw on localStorage. Light is a fine default. */
+      }
+    })();
+  </script>
+  <!-- Only drives the header button. Deferred, because the theme itself is
+       already settled by the script above. -->
+  <script src="/theme.js" defer></script>
+  <!-- /include -->
+  <title>H3 test playground | Hallam Homework Hub</title>
+  <meta name="description" content="H3, the Hallam Homework Hub: self-marking Year 7 to 10 maths homework for Hallam Secondary College. Sign in with your student code, check every answer instantly and earn green notes." />
+  <!-- The test playground: kept out of search results, so Google only ever
+       sees the official H3 at https://h3.hallamsc.vic.edu.au/ -->
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="/h3test/h3-mark.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/h3test/h3-48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/h3test/h3-192.png" />
+  <link rel="apple-touch-icon" href="/h3test/h3-180.png" />
+  <!-- H3 keeps its own look, so it loads h3.css and NOT the IT site's
+       styles.css. The head-top include above still gives it the site's saved
+       light/dark choice before the page paints. -->
+  <link rel="stylesheet" href="/h3test/h3.css" />
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], processEscapes: true },
+      svg: { fontCache: 'global' },
+      startup: {
+        typeset: false,
+        ready: () => {
+          MathJax.startup.defaultReady();
+          MathJax.startup.promise.then(() => document.dispatchEvent(new Event('mathjax-ready')));
+        }
+      }
+    };
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" defer></script>
+</head>
+<body>
+  <!-- Its own header on purpose: H3 has its own roster and sign-in, separate
+       from the IT site (see h3.js and supabase-h3.sql). -->
+  <header class="mast">
+    <div class="mast-inner">
+      <a class="brand" href="#home">
+        <img class="brand-logo logo-light" src="/h3test/hallam-logo.webp" alt="Hallam Secondary College" width="135" height="52">
+        <img class="brand-logo logo-dark" src="/h3test/hallam-logo-dark.webp" alt="Hallam Secondary College" width="135" height="52">
+        <img class="brand-mark on-light" src="/h3test/h3-mark-light.svg" alt="H3" width="52" height="52">
+        <img class="brand-mark on-dark" src="/h3test/h3-mark.svg" alt="H3" width="52" height="52">
+        <h1>Hallam Homework Hub</h1>
+      </a>
+      <span id="save-chip" class="chip" hidden>Saved on this device</span>
+      <span class="who" id="who" hidden>
+        <span id="who-name"></span>
+        <button class="btn ghost small" id="signout" type="button">Sign out</button>
+      </span>
+      <nav id="nav">
+        <a href="#home" data-view="home" id="nav-home" hidden>Homework</a>
+        <a href="#teacher" data-view="teacher" id="nav-teacher" hidden>Teacher</a>
+      </nav>
+      <!-- Light/dark switch. Shares the IT site's saved choice (theme.js). -->
+      <button class="theme-btn" id="theme-btn" type="button" aria-label="Switch to dark mode" title="Switch light or dark">
+        <svg class="i-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="currentColor"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+  <!-- The static text below is what search engines and link previews read
+       first. h3.js replaces it with the sign-in card as soon as it runs. -->
+  <main id="app">
+    <div class="signin-wrap">
+      <div class="signin-card">
+        <img class="h3-mark big on-light" src="/h3test/h3-mark-light.svg" alt="" width="72" height="72"><img class="h3-mark big on-dark" src="/h3test/h3-mark.svg" alt="" width="72" height="72">
+        <h2>Welcome to H3</h2>
+        <p class="lede">H3, the Hallam Homework Hub, is self-marking Year 7 to 10 maths homework for Hallam Secondary College. Sign in with your student code, check every answer straight away and earn green notes as you finish each chapter.</p>
+        <noscript><p class="hint">H3 needs JavaScript turned on to sign in.</p></noscript>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="/supabase-config.js"></script>
+  <script src="/h3test/bank.js"></script>
+  <script src="/h3test/checker.js"></script>
+  <script src="/h3test/notes.js"></script>
+  <script src="/h3test/figures.js"></script>
+  <script src="/h3test/helps.js"></script>
+  <script src="/h3test/helps-ch2.js"></script>
+  <script src="/h3test/helps-ch3.js"></script>
+  <script src="/h3test/helps-ch4.js"></script>
+  <script src="/h3test/helps-ch6.js"></script>
+  <script src="/h3test/helps-ch5.js"></script>
+  <script src="/h3test/helps-ch9.js"></script>
+  <script src="/h3test/helps-ch8.js"></script>
+  <script src="/h3test/helps-ch10.js"></script>
+  <script src="/h3test/helps-ch7.js"></script>
+  <script src="/h3test/h3.js"></script>
+</body>
+</html>
