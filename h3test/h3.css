@@ -312,6 +312,8 @@ body[data-view="teacher"] main { max-width: 1240px; }
 .t-strip b { font: 800 17px/1 var(--f-display); }
 .t-strip-end { margin-left: auto; display: flex; gap: 16px; align-items: center; }
 .t-rule { margin: 8px 2px 0; }
+.t-demo { margin: 10px 0 0; padding: 8px 14px; border-radius: var(--radius); background: var(--warn-soft); color: var(--warn); font-size: 14px; font-weight: 700; }
+.t-demo a { color: inherit; margin-left: 4px; }
 .cls-owed { color: var(--good); font-weight: 700; }
 
 .cls-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-top: 10px; }
