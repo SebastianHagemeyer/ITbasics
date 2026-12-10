@@ -1273,7 +1273,7 @@ html[data-auth="out"] .site-footer { display: none; }
 }
 
 /* Portal switch: the H3 tile sits side by side with the snake and jumps to
-   the maths homework sign-in (/h3/), which has a snake tile pointing back
+   the official H3 site (h3.hallamsc.vic.edu.au), which has a snake tile pointing back
    here. Placed from the centre line, since the snake is centred (180px wide). */
 .portal-switch {
   position: absolute;
@@ -1290,7 +1290,7 @@ html[data-auth="out"] .site-footer { display: none; }
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-/* The H3 mark is an image (h3/h3-mark.svg) with its own dark tile, so it
+/* The H3 mark is an image (h3/h3-mark.svg, kept beside the redirect) with its own dark tile, so it
    looks the same in both themes. drop-shadow follows its rounded shape. */
 .portal-tile {
   display: block;

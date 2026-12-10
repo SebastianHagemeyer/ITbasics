@@ -30,15 +30,15 @@
   // help panels for a year is one more entry in its list.
   const YEAR_FILES = {
     7: [],
-    8: ['/h3/bank-y8.js', '/h3/helps-y8-ch1.js', '/h3/helps-y8-ch2.js', '/h3/helps-y8-ch3.js', '/h3/helps-y8-ch4.js',
-        '/h3/helps-y8-ch5.js', '/h3/helps-y8-ch6.js', '/h3/helps-y8-ch7.js', '/h3/helps-y8-ch8.js', '/h3/helps-y8-ch9.js',
-        '/h3/helps-y8-ch10.js'],
-    9: ['/h3/bank-y9.js', '/h3/helps-y9-ch1.js', '/h3/helps-y9-ch2.js', '/h3/helps-y9-ch3.js', '/h3/helps-y9-ch4.js',
-        '/h3/helps-y9-ch5.js', '/h3/helps-y9-ch6.js', '/h3/helps-y9-ch7.js', '/h3/helps-y9-ch8.js', '/h3/helps-y9-ch9.js',
-        '/h3/helps-y9-ch10.js'],
-    10: ['/h3/bank-y10.js', '/h3/helps-y10-ch1.js', '/h3/helps-y10-ch2.js', '/h3/helps-y10-ch3.js', '/h3/helps-y10-ch4.js',
-        '/h3/helps-y10-ch5.js', '/h3/helps-y10-ch6.js', '/h3/helps-y10-ch7.js', '/h3/helps-y10-ch8.js', '/h3/helps-y10-ch9.js',
-        '/h3/helps-y10-ch10.js'],
+    8: ['/h3test/bank-y8.js', '/h3test/helps-y8-ch1.js', '/h3test/helps-y8-ch2.js', '/h3test/helps-y8-ch3.js', '/h3test/helps-y8-ch4.js',
+        '/h3test/helps-y8-ch5.js', '/h3test/helps-y8-ch6.js', '/h3test/helps-y8-ch7.js', '/h3test/helps-y8-ch8.js', '/h3test/helps-y8-ch9.js',
+        '/h3test/helps-y8-ch10.js'],
+    9: ['/h3test/bank-y9.js', '/h3test/helps-y9-ch1.js', '/h3test/helps-y9-ch2.js', '/h3test/helps-y9-ch3.js', '/h3test/helps-y9-ch4.js',
+        '/h3test/helps-y9-ch5.js', '/h3test/helps-y9-ch6.js', '/h3test/helps-y9-ch7.js', '/h3test/helps-y9-ch8.js', '/h3test/helps-y9-ch9.js',
+        '/h3test/helps-y9-ch10.js'],
+    10: ['/h3test/bank-y10.js', '/h3test/helps-y10-ch1.js', '/h3test/helps-y10-ch2.js', '/h3test/helps-y10-ch3.js', '/h3test/helps-y10-ch4.js',
+        '/h3test/helps-y10-ch5.js', '/h3test/helps-y10-ch6.js', '/h3test/helps-y10-ch7.js', '/h3test/helps-y10-ch8.js', '/h3test/helps-y10-ch9.js',
+        '/h3test/helps-y10-ch10.js'],
   };
   const YEARS = Object.keys(YEAR_FILES).map(Number);
   const yearLoaded = { 7: true }, yearLoading = {};
@@ -356,7 +356,7 @@
           <a class="portal-badge portal-snake" href="/" title="IT homework: Hallam IT Basics" aria-label="Go to the Hallam IT Basics sign-in">
             <svg viewBox="40 30 140 115" width="30" height="30" aria-hidden="true"><circle cx="110" cy="86" r="52" fill="#1C4587"/><path d="M 70 100 Q 110 132 150 100 Q 145 130 110 138 Q 75 130 70 100 Z" fill="#FFFF00"/><circle cx="92" cy="76" r="14" fill="#fff"/><circle cx="128" cy="76" r="14" fill="#fff"/><circle cx="94" cy="78" r="6.5" fill="#0f1226"/><circle cx="130" cy="78" r="6.5" fill="#0f1226"/><path d="M 90 116 Q 110 130 130 116" stroke="#0f1226" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
           </a>
-          <img class="h3-mark big on-light" src="/h3/h3-mark-light.svg" alt="" width="72" height="72"><img class="h3-mark big on-dark" src="/h3/h3-mark.svg" alt="" width="72" height="72">
+          <img class="h3-mark big on-light" src="/h3test/h3-mark-light.svg" alt="" width="72" height="72"><img class="h3-mark big on-dark" src="/h3test/h3-mark.svg" alt="" width="72" height="72">
           <h2>Welcome to H3</h2>
           <p class="lede">The Hallam Homework Hub. Sign in with your student code to start.</p>
           <label for="code" class="sr-only">Student code</label>
@@ -1217,8 +1217,8 @@
   }
   function showDeco(h) {
     const topic = decoTopic(h), b = document.body.style;
-    b.setProperty('--deco-l', `url("/h3/deco/${topic}-left.svg")`);
-    b.setProperty('--deco-r', `url("/h3/deco/${topic}-right.svg")`);
+    b.setProperty('--deco-l', `url("/h3test/deco/${topic}-left.svg")`);
+    b.setProperty('--deco-r', `url("/h3test/deco/${topic}-right.svg")`);
   }
 
   function route() {

@@ -33,8 +33,8 @@
   --h3-glow: transparent;
   --deco: rgba(11, 34, 64, 0.2);
   /* h3.js swaps these for the topic of the set or chapter (showDeco). */
-  --deco-l: url("/h3/deco/home-left.svg");
-  --deco-r: url("/h3/deco/home-right.svg");
+  --deco-l: url("/h3test/deco/home-left.svg");
+  --deco-r: url("/h3test/deco/home-right.svg");
   color-scheme: light;
 }
 :root[data-theme="dark"] {
