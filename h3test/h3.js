@@ -10,7 +10,7 @@
  * The browser never reads the H3 tables directly. Everything goes through the
  * security definer functions in supabase-h3.sql.
  *
- * Routes: #home (welcome), #chapter-<id>, #set-<id>, #teacher.
+ * Routes: #home (welcome), #chapter-<id>, #set-<id>, #leaderboard, #teacher.
  */
 (() => {
   "use strict";
@@ -425,6 +425,7 @@
       chip.hidden = true;
     }
     document.getElementById('nav-home').hidden = !state.me;
+    document.getElementById('nav-board').hidden = !state.me;
     document.getElementById('nav-teacher').hidden = !state.staff;
   }
 
@@ -903,6 +904,7 @@
     const last = ['Smith', 'Nguyen', 'Khan', 'Brown', 'Patel', 'Ahmadi', 'Wilson', 'Tran', 'Singh', 'Lee', 'Martin', 'Hassan', 'Kelly', 'Chen', 'Ali', 'Jones', 'Murphy', 'Pham', 'Clark', 'Ward'];
     let seed = 2027;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const midnight = new Date().setHours(0, 0, 0, 0), sinceMidnight = Date.now() - midnight;
     const rows = [];
     DEMO_CLASSES.forEach((cls, ci) => {
       for (let i = 0; i < 20; i++) {
@@ -911,7 +913,10 @@
         const res = {};
         for (let k = 0; k < reach && k < sets.length; k++) {
           const s = sets[k], full = rnd() < 0.7, r = {};
-          s.questions.forEach((q, j) => { if (full || j < s.questions.length * rnd()) r[q.id] = { v: '1', ok: full || rnd() < 0.6, n: 1, t: 0 }; });
+          // About half the students did their latest couple of sets today (the leaderboard's Today).
+          const t = k >= reach - 2 && rnd() < 0.5 ? midnight + Math.floor(rnd() * sinceMidnight)
+            : midnight - (1 + Math.floor(rnd() * 20)) * 86400000;
+          s.questions.forEach((q, j) => { if (full || j < s.questions.length * rnd()) r[q.id] = { v: '1', ok: full || rnd() < 0.6, n: 1, t }; });
           res[s.id] = r;
         }
         rows.push({
@@ -923,6 +928,139 @@
       }
     });
     return rows;
+  }
+
+  // ---------- leaderboard ----------
+  // Questions answered correctly, for My class or Whole school, Today or All
+  // time. The database works it out (h3_leaderboard, in
+  // supabase-h3-leaderboard.sql) and sends back only first name plus initial,
+  // class and count, never anyone's answers. With ?demo the board is built
+  // here instead, from the made-up classes, by the same rules.
+  const LS_BOARD = 'h3-board';
+  const boardCache = {};   // 'scope|period' -> { rows, at }, so flicking the toggles doesn't re-ask
+  let boardSeq = 0;
+  function boardPrefs() {
+    const p = load(LS_BOARD, true) || {};
+    return { scope: p.scope === 'school' ? 'school' : 'class', period: p.period === 'today' ? 'today' : 'all' };
+  }
+  const ordinal = (n) => n + (['st', 'nd', 'rd'][((n + 90) % 100 - 10) % 10 - 1] || 'th');
+  const peopleIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="currentColor"/><circle cx="17" cy="9" r="2.6" fill="currentColor"/><path d="M2.5 19c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6zM15.6 13.6c3 0 5.3 1.8 5.9 5.4h-4.3" fill="currentColor"/></svg>';
+  const globeIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg>';
+
+  // The browser copy of h3_leaderboard's rules: right answers only, each
+  // sub-chapter counted up to its real number of questions.
+  function countCorrect(sets, since, until) {
+    let total = 0;
+    Object.keys(sets || {}).forEach(sid => {
+      const s = setById[sid], qs = (sets || {})[sid] || {};
+      if (!s) return;
+      const n = Object.keys(qs).filter(q => qs[q] && qs[q].ok === true && (qs[q].t || 0) >= since && (qs[q].t || 0) < until).length;
+      total += Math.min(n, s.questions.length);
+    });
+    return total;
+  }
+  function demoBoard(scope, period) {
+    if (!demoRows) demoRows = makeDemoRows();
+    const myClass = DEMO_CLASSES[0];
+    const today = period === 'today';
+    const since = today ? new Date().setHours(0, 0, 0, 0) : 0, until = today ? Date.now() + 600000 : Infinity;
+    const me = { first_name: state.me.first_name, last_name: state.me.last_name, class: myClass, sets: state.results, me: true };
+    const board = demoRows.concat([me]).filter(r => scope === 'school' || r.class === myClass).map(r => ({
+      name: `${r.first_name} ${(r.last_name || '').slice(0, 1)}`.trim(), class: r.class,
+      correct: countCorrect(r.sets, since, until), is_me: !!r.me,
+    }));
+    board.sort((a, b) => b.correct - a.correct || a.name.localeCompare(b.name));
+    board.forEach((r, i) => { r.place = i && r.correct === board[i - 1].correct ? board[i - 1].place : i + 1; });
+    return board.filter(r => scope !== 'school' || (r.place <= 10 && r.correct > 0) || r.is_me);
+  }
+  async function fetchBoard(scope, period) {
+    if (DEMO) { await loadAllYears(); return demoBoard(scope, period); }
+    const key = scope + '|' + period, hit = boardCache[key];
+    if (hit && Date.now() - hit.at < 30000) return hit.rows;
+    if (!db) throw new Error("Couldn't reach the database. Check your connection and try again.");
+    const res = await db.rpc('h3_leaderboard', { p_code: state.me.code, p_scope: scope, p_period: period });
+    if (res.error) throw res.error;
+    boardCache[key] = { rows: res.data || [], at: Date.now() };
+    return boardCache[key].rows;
+  }
+  function boardError(err) {
+    const text = String((err && (err.message || err.code)) || '');
+    if (/PGRST202|Could not find the function|h3_leaderboard/i.test(text)) return "The leaderboard isn't switched on yet. Check back soon.";
+    return niceError(err);
+  }
+
+  function viewBoard() {
+    const p = boardPrefs();
+    const pill = (group, val, label, icon) =>
+      `<button type="button" data-${group}="${val}" aria-pressed="${p[group] === val}">${icon || ''}<span>${label}</span></button>`;
+    app.innerHTML = `
+      <div class="narrow lb">
+        <h2>Leaderboard</h2>
+        <p class="lede">Questions you've got right. One you retry until it's right still counts.</p>
+        ${DEMO ? `<p class="t-demo">Demo on: you're shown in ${esc(DEMO_CLASSES[0])} with made-up classmates and a made-up school. <a href="${esc(location.pathname)}#leaderboard">Turn off</a></p>` : ''}
+        <div class="lb-controls">
+          <div class="lb-seg" role="group" aria-label="Who">${pill('scope', 'class', 'My class', peopleIcon)}${pill('scope', 'school', 'Whole school', globeIcon)}</div>
+          <div class="lb-seg" role="group" aria-label="When">${pill('period', 'today', 'Today')}${pill('period', 'all', 'All time')}</div>
+        </div>
+        <div id="lb-body" aria-live="polite"><p class="key-meta">Loading...</p></div>
+      </div>`;
+    app.querySelector('.lb-controls').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const next = boardPrefs();
+      if (b.dataset.scope) next.scope = b.dataset.scope;
+      if (b.dataset.period) next.period = b.dataset.period;
+      store(LS_BOARD, next);
+      viewBoard();
+    });
+    const seq = ++boardSeq;
+    fetchBoard(p.scope, p.period).then(rows => {
+      if (seq === boardSeq && location.hash === '#leaderboard') drawBoard(rows, p);
+    }).catch(err => {
+      const el = document.getElementById('lb-body');
+      if (seq === boardSeq && el) el.innerHTML = `<p class="signin-msg is-error">${esc(boardError(err))}</p>`;
+    });
+  }
+
+  function drawBoard(rows, p) {
+    const el = document.getElementById('lb-body');
+    if (!el) return;
+    const school = p.scope === 'school', today = p.period === 'today';
+    const when = today ? ' today' : '';
+    const me = rows.find(r => r.is_me);
+    // You always see your own place. On 0 (or outside the school's top 10)
+    // you sit under the list rather than in it.
+    const outside = (r) => r.is_me && (r.correct === 0 || (school && r.place > 10));
+    const list = rows.filter(r => r.correct > 0 && !outside(r));
+    const zeros = school ? 0 : rows.filter(r => r.correct === 0 && !r.is_me).length;
+
+    let line;
+    if (!me) line = '';
+    else if (me.correct === 0) line = `Get a question right${when} to get on the board.`;
+    else {
+      const tied = rows.filter(r => r.place === me.place).length > 1;
+      line = `You're ${tied ? 'equal ' : ''}${ordinal(me.place)} ${school ? 'in the school' : 'in your class'}${when}, with ${me.correct} right.`;
+    }
+    const row = (r) => `
+      <li class="lb-row${r.is_me ? ' is-me' : ''}${r.place <= 3 && r.correct > 0 ? ' top' + r.place : ''}">
+        <span class="lb-place">${r.place}</span>
+        <span class="lb-name">${esc(r.name)}${r.is_me ? ' <span class="lb-you">You</span>' : ''}</span>
+        ${school ? `<span class="lb-class">${esc(r.class)}</span>` : ''}
+        <span class="lb-count"><b>${r.correct}</b> right</span>
+      </li>`;
+
+    if (!list.length) {
+      el.innerHTML = `<p class="lb-empty">Nobody ${school ? 'in the school' : 'in your class'} has a question right${when} yet. It could be you!</p>`;
+      return;
+    }
+    el.innerHTML = `
+      ${line ? `<p class="lb-me">${esc(line)}</p>` : ''}
+      <ol class="lb-list${school ? '' : ' no-class'}">
+        ${list.map(row).join('')}
+        ${me && outside(me) ? `<li class="lb-gap" aria-hidden="true">...</li>${row(me)}` : ''}
+      </ol>
+      ${zeros ? `<p class="key-meta lb-foot">${zeros} more in your class on 0${when}.</p>` : ''}
+      ${school ? `<p class="key-meta lb-foot">The top 10 in the school${when}, plus you.</p>` : ''}`;
   }
 
   let overviewTimer = null;
@@ -1439,7 +1577,7 @@
 
   function route() {
     const h = location.hash.replace(/^#/, '');
-    const view = h === 'teacher' ? 'teacher' : 'home';
+    const view = h === 'teacher' ? 'teacher' : h === 'leaderboard' ? 'leaderboard' : 'home';
     document.body.dataset.view = view; // h3.css hides the background art on the teacher grid
     showDeco(h);
     document.querySelectorAll('nav a').forEach(a => a.setAttribute('aria-current', a.dataset.view === view ? 'page' : 'false'));
@@ -1455,6 +1593,7 @@
     }
     if (h === 'teacher') viewTeacher();
     else if (!state.me) viewSignin(db ? '' : "H3 can't reach its database right now. Check your connection and reload.", !db);
+    else if (h === 'leaderboard') viewBoard();
     else if (h.startsWith('set-')) viewSet(h.slice(4));
     else if (h.startsWith('chapter-')) viewChapter(h.slice(8));
     else viewHome();
