@@ -1020,6 +1020,7 @@
       if (res.error) throw res.error;
       const n = res.data || 0;
       pending = [];
+      state.pasteText = ''; state.pasteClass = '';
       state.pasteNote = `${n} student${n === 1 ? '' : 's'} added or updated.`;
       await loadOverview();
     } catch (e) {
@@ -1028,104 +1029,215 @@
     }
   }
 
+  // ---- teacher view layout ----
+  // One card per class, all closed until a teacher opens one, so the page
+  // starts short however many students are on H3. The page is rebuilt on
+  // every 20-second refresh, so which cards are open, which chapter each one
+  // shows and how far each table is scrolled are kept in state (and the open
+  // cards and chapters in localStorage) instead of in the page itself.
+  const LS_TEACHER = 'h3-teacher-view';
+  function tPrefs() {
+    if (!state.tPrefs) {
+      const saved = load(LS_TEACHER, true) || {};
+      state.tPrefs = { open: saved.open || {}, chapter: saved.chapter || {}, roster: !!saved.roster, bank: !!saved.bank };
+    }
+    return state.tPrefs;
+  }
+  function saveTPrefs() { store(LS_TEACHER, tPrefs()); }
+
+  // 7MA1, 7MA2 ... 9MA1, 10MA1: number-aware, so 10 comes after 9, not after 1.
+  const NO_CLASS = 'No class';
+  const textOrder = (a, b) => String(a || '').localeCompare(String(b || ''), 'en', { numeric: true, sensitivity: 'base' });
+  const byName = (a, b) => textOrder(a.last_name, b.last_name) || textOrder(a.first_name, b.first_name) || textOrder(a.code, b.code);
+  function groupByClass(rows) {
+    const map = new Map();
+    rows.forEach(r => { const c = r.class || NO_CLASS; if (!map.has(c)) map.set(c, []); map.get(c).push(r); });
+    return [...map.entries()]
+      .sort(([a], [b]) => ((a === NO_CLASS) - (b === NO_CLASS)) || textOrder(a, b))
+      .map(([cls, list]) => ({ cls, list: list.slice().sort(byName) }));
+  }
+
+  // "today", "yesterday", "3 days ago", then a date.
+  const dayStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  function lastActive(ts) {
+    const d = ts ? new Date(ts) : null;
+    if (!d || isNaN(d)) return '';
+    const days = Math.round((dayStart(new Date()) - dayStart(d)) / 86400000);
+    if (days <= 0) return 'today';
+    if (days === 1) return 'yesterday';
+    if (days < 7) return days + ' days ago';
+    return d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
+  }
+
+  function matchesSearch(r, q) {
+    if (!q) return true;
+    return (fullName(r) + ' ' + r.code + ' ' + (r.last_name || '') + ' ' + (r.first_name || '')).toLowerCase().indexOf(q) !== -1;
+  }
+
+  // The answer-by-answer table for one student on one set.
+  function detailPanel(r, s) {
+    const res = (r.sets || {})[s.id] || {};
+    return `<div class="t-detail" id="detail">
+      <div class="toolbar" style="justify-content:space-between"><h3>${esc(fullName(r))} · ${esc(s.title)}</h3><button class="btn ghost small" id="close-detail" type="button">Close</button></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Q</th><th>Last answer</th><th>Mark</th><th>Attempts</th></tr></thead>
+        <tbody>${s.questions.map((q, i) => { const a = res[q.id]; return `<tr>
+          <td>${esc(q.label || i + 1)}</td>
+          <td class="mono">${a ? esc(q.type === 'choice' ? 'ABCDEFGH'[a.v] + '. ' + (q.options || [])[a.v] : a.v) : '<span class="key-meta">not attempted</span>'}</td>
+          <td>${a ? (a.ok ? '<span class="detail-ok">Correct</span>' : '<span class="detail-bad">Incorrect</span>') : ''}</td>
+          <td>${a ? a.n : ''}</td></tr>`; }).join('')}</tbody>
+      </table></div></div>`;
+  }
+
+  // One class: a summary line that is always shown, and (only when open) a
+  // single table of notes and scores. ctx carries the year's chapters etc.
+  function classCard(g, ctx) {
+    const { cls, list } = g;
+    const prefs = tPrefs();
+    const open = ctx.searching || !!prefs.open[cls];
+    const chapter = ctx.chapters.find(c => c.num === prefs.chapter[ctx.year + '|' + cls]) || null;
+
+    const owing = list.filter(r => r.owed > 0);
+    const owedNotes = owing.reduce((a, r) => a + r.owed, 0);
+    const avg = list.length ? Math.round(list.reduce((a, r) => a + r.done, 0) / list.length) : 0;
+    const latest = list.reduce((m, r) => (r.updated_at && (!m || r.updated_at > m) ? r.updated_at : m), null);
+    const meta = [
+      `${list.length} ${list.length === 1 ? 'student' : 'students'}`,
+      `avg ${avg} of ${ctx.total} done`,
+      latest ? `last active ${lastActive(latest)}` : 'no work yet',
+    ].map(t => `<span>${esc(t)}</span>`).join('');
+    const owedChip = owedNotes ? `<span class="cls-owed">${owedNotes} ${owedNotes === 1 ? 'note' : 'notes'} to hand out</span>` : '';
+
+    let body = '';
+    if (open) {
+      const pills = `<div class="chap-pills" role="group" aria-label="Show scores for">
+        <button type="button" data-cls-chap="${esc(cls)}" data-chap="" aria-pressed="${!chapter}">Overview</button>
+        ${ctx.chapters.map(c => `<button type="button" data-cls-chap="${esc(cls)}" data-chap="${esc(c.num)}" aria-pressed="${chapter === c}" title="${esc(c.name)}">Ch ${esc(c.num)}</button>`).join('')}
+      </div>`;
+      const scoreHead = chapter
+        ? chapter.sets.map(s => { const code = splitTitle(s.title).code; return `<th title="${esc(s.title)}">${esc(code || (s.title.length > 22 ? s.title.slice(0, 21) + '...' : s.title))}</th>`; }).join('')
+        : ctx.chapters.map(c => `<th><button class="th-link" type="button" data-cls-chap="${esc(cls)}" data-chap="${esc(c.num)}" title="${esc(c.name)}">Ch ${esc(c.num)}</button></th>`).join('');
+      const scoreCells = (r) => chapter
+        ? chapter.sets.map(s => ctx.cellFor(r, s)).join('')
+        : ctx.chapters.map(c => {
+            const t = r.byChapter[c.id] || { done: 0, total: c.sets.length };
+            const tried = c.sets.some(s => (r.sets || {})[s.id]);
+            const k = t.total && t.done === t.total ? 'full' : tried ? 'part' : 'none';
+            return `<td class="cell"><button class="${k}" type="button" data-cls-chap="${esc(cls)}" data-chap="${esc(c.num)}" title="${esc(c.name)}: ${t.done} of ${t.total} sub-chapters done">${tried || t.done ? `${t.done}/${t.total}` : '-'}</button></td>`;
+          }).join('');
+      const rowsHtml = list.map(r => `<tr class="${r.owed ? 'is-owed' : ''}">
+        <td class="t-name">${esc(fullName(r))} <span class="key-meta mono">${esc(r.code)}</span></td>
+        <td>${r.done}</td>
+        <td><div class="row-actions">
+          <span class="t-notes" title="${r.earned} earned, ${r.notes_issued || 0} handed out"><b>${r.earned}</b> / ${r.notes_issued || 0}</span>
+          ${r.owed ? `<button class="btn small" data-issue="${esc(r.code)}" data-n="${r.earned}" type="button" title="Mark ${r.owed} more as handed out">Give ${r.owed}</button>` : ''}
+          ${(r.notes_issued || 0) > 0 ? `<button class="btn ghost small" data-issue="${esc(r.code)}" data-n="${(r.notes_issued || 0) - 1}" type="button" title="Undo one">-1</button>` : ''}
+        </div></td>
+        <td class="key-meta">${esc(lastActive(r.updated_at) || 'never')}</td>
+        ${scoreCells(r)}</tr>`).join('');
+
+      let detail = '';
+      const d = state.teacherDetail;
+      if (d && list.some(r => r.code === d.stu) && setById[d.setId]) detail = detailPanel(list.find(r => r.code === d.stu), setById[d.setId]);
+
+      body = `<div class="cls-body">
+        ${pills}
+        <div class="tbl-wrap" data-scroll="${esc(cls)}"><table class="cls-tbl">
+          <thead><tr><th class="t-name">Student</th><th title="Sub-chapters done, out of ${ctx.total}">Done /${ctx.total}</th><th title="Green notes earned / handed out">Notes</th><th>Last active</th>${scoreHead}</tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table></div>
+        ${chapter ? '<p class="key-meta">Select a score to see each answer.</p>' : '<p class="key-meta">Sub-chapters done in each chapter. Select a chapter to see its scores.</p>'}
+        ${detail}
+      </div>`;
+    }
+
+    return `<details class="cls-card" data-fold="cls" data-cls="${esc(cls)}" ${open ? 'open' : ''}>
+      <summary><span class="cls-name">${esc(cls)}</span><span class="cls-meta">${meta}</span>${owedChip}</summary>
+      ${body}
+    </details>`;
+  }
+
   function viewTeacher() {
     if (!state.staff) { viewStaffGate(); return; }
     startOverviewTimer();
     if (!YEARS.includes(state.teacherYear)) state.teacherYear = 7;
-    const yearSets = SETS.filter(s => (s.year || 7) === state.teacherYear);
-    const sel = state.teacherSet && setById[state.teacherSet] && (setById[state.teacherSet].year || 7) === state.teacherYear
+    const year = state.teacherYear;
+    const prefs = tPrefs();
+    const yearSets = SETS.filter(s => (s.year || 7) === year);
+    const chapters = Notes.chapters(yearSets);
+    const sel = state.teacherSet && setById[state.teacherSet] && (setById[state.teacherSet].year || 7) === year
       ? state.teacherSet : (yearSets[0] && yearSets[0].id);
     state.teacherSet = sel;
     const set = setById[sel];
     const all = state.overview || [];
-    const classes = [...new Set(all.map(r => r.class).filter(Boolean))].sort();
+    const classes = [...new Set(all.map(r => r.class).filter(Boolean))].sort(textOrder);
     if (state.teacherClass && classes.indexOf(state.teacherClass) === -1) state.teacherClass = '';
+    const q = String(state.teacherSearch || '').trim().toLowerCase();
+
     const rows = all
       .filter(r => !state.teacherClass || r.class === state.teacherClass)
+      .filter(r => matchesSearch(r, q))
       .map(r => {
         const sum = Notes.summary(SETS, r.sets || {});
-        const done = sum.chapters.filter(c => c.year === state.teacherYear).reduce((a, c) => a + c.done, 0);
-        return Object.assign({}, r, { earned: sum.earned, done, owed: Math.max(0, sum.earned - (r.notes_issued || 0)) });
+        const mine = sum.chapters.filter(c => c.year === year);
+        const byChapter = {};
+        mine.forEach(c => { byChapter[c.id] = c; });
+        const done = mine.reduce((a, c) => a + c.done, 0);
+        return Object.assign({}, r, { earned: sum.earned, done, byChapter, owed: Math.max(0, sum.earned - (r.notes_issued || 0)) });
       })
       .filter(r => !state.owedOnly || r.owed > 0);
+    const groups = groupByClass(rows);
     const totalOwed = rows.reduce((a, r) => a + r.owed, 0);
 
     const cellFor = (r, s) => {
       const sc = setScore(s, (r.sets || {})[s.id]);
-      if (!sc.tried) return `<td class="cell"><button class="none" data-stu="${esc(r.code)}" data-set="${esc(s.id)}">-</button></td>`;
+      if (!sc.tried) return `<td class="cell"><button class="none" type="button" data-stu="${esc(r.code)}" data-set="${esc(s.id)}">-</button></td>`;
       const cls = sc.correct === sc.total ? 'full' : 'part';
-      return `<td class="cell"><button class="${cls}" data-stu="${esc(r.code)}" data-set="${esc(s.id)}">${sc.correct}/${sc.total}</button></td>`;
+      return `<td class="cell"><button class="${cls}" type="button" data-stu="${esc(r.code)}" data-set="${esc(s.id)}">${sc.correct}/${sc.total}</button></td>`;
     };
+    const ctx = { year, chapters, total: yearSets.length, cellFor, searching: Boolean(q) };
 
-    let detail = '';
-    if (state.teacherDetail) {
-      const { stu, setId } = state.teacherDetail;
-      const r = all.find(x => x.code === stu);
-      const s = setById[setId];
-      if (r && s) {
-        const res = (r.sets || {})[s.id] || {};
-        detail = `<div class="panel" id="detail">
-          <div class="toolbar" style="justify-content:space-between"><h2>${esc(fullName(r))} · ${esc(s.title)}</h2><button class="btn ghost" id="close-detail" type="button">Close</button></div>
-          <div class="tbl-wrap"><table>
-            <thead><tr><th>Q</th><th>Last answer</th><th>Mark</th><th>Attempts</th></tr></thead>
-            <tbody>${s.questions.map((q, i) => { const a = res[q.id]; return `<tr>
-              <td>${esc(q.label || i + 1)}</td>
-              <td class="mono">${a ? esc(q.type === 'choice' ? 'ABCDEFGH'[a.v] + '. ' + (q.options || [])[a.v] : a.v) : '<span class="key-meta">not attempted</span>'}</td>
-              <td>${a ? (a.ok ? '<span class="detail-ok">Correct</span>' : '<span class="detail-bad">Incorrect</span>') : ''}</td>
-              <td>${a ? a.n : ''}</td></tr>`; }).join('')}</tbody>
-          </table></div></div>`;
-      }
-    }
+    // The roster list honours the search too, grouped the same way.
+    const rosterGroups = groupByClass(all.filter(r => matchesSearch(r, q)));
+
+    // Keep each table's sideways scroll across the rebuild.
+    const scrolls = {};
+    app.querySelectorAll('.tbl-wrap[data-scroll]').forEach(w => { scrolls[w.dataset.scroll] = w.scrollLeft; });
 
     const loading = state.overview === null;
+    const filtered = Boolean(q || state.teacherClass || state.owedOnly);
+    const anyOpen = groups.some(g => prefs.open[g.cls]);
     app.innerHTML = `
-      <div class="toolbar" style="justify-content:space-between">
+      <div class="toolbar t-head">
         <div>
           <h2 style="font-size:30px;font-weight:800">Teacher view</h2>
-          <p class="lede">Refreshes every 20 seconds. Select a score to see each answer.</p>
+          <p class="lede">Refreshes every 20 seconds. Open a class to see its results.</p>
         </div>
         <div class="toolbar">
           ${YEARS.length > 1 ? `<label for="t-year" class="key-meta">Year</label>
-          <select id="t-year">${YEARS.map(y => `<option value="${y}" ${y === state.teacherYear ? 'selected' : ''}>Year ${y}</option>`).join('')}</select>` : ''}
+          <select id="t-year">${YEARS.map(y => `<option value="${y}" ${y === year ? 'selected' : ''}>Year ${y}</option>`).join('')}</select>` : ''}
           <label for="t-class" class="key-meta">Class</label>
           <select id="t-class"><option value="">All classes</option>${classes.map(c => `<option ${c === state.teacherClass ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+          <label for="t-search" class="sr-only">Find a student</label>
+          <input type="search" id="t-search" class="small-input t-search" placeholder="Find a student" value="${esc(state.teacherSearch || '')}" autocomplete="off">
           <button class="btn ghost" id="t-refresh" type="button">Refresh</button>
         </div>
       </div>
       ${state.overviewError ? `<p class="signin-msg is-error">${esc(state.overviewError)}</p>` : ''}
       ${loading ? `<div class="panel"><p class="empty">Loading class results...</p></div>` : `
-      <div class="panel">
-        <div class="toolbar" style="justify-content:space-between">
-          <div><h2>Green notes</h2>
-          <div class="key-meta">${totalOwed} to hand out${state.teacherClass ? ' in ' + esc(state.teacherClass) : ''}. Earned (all years): every 3 sub-chapters done from any chapters, plus 1 per finished chapter.</div></div>
+      <div class="t-strip">
+        <span><b>${groups.length}</b> ${groups.length === 1 ? 'class' : 'classes'}</span>
+        <span><b>${rows.length}</b> ${rows.length === 1 ? 'student' : 'students'}</span>
+        <span class="${totalOwed ? 'cls-owed' : ''}"><b>${totalOwed}</b> green ${totalOwed === 1 ? 'note' : 'notes'} to hand out</span>
+        <span class="t-strip-end">
           <label class="key-meta"><input type="checkbox" id="owed-only" ${state.owedOnly ? 'checked' : ''}> Only students owed notes</label>
-        </div>
-        ${rows.length ? `<div class="tbl-wrap"><table class="notes-tbl">
-          <thead><tr><th>Student</th><th>Class</th><th>Year ${esc(state.teacherYear)} sub-chapters done</th><th>Earned</th><th>Issued</th><th>Owed</th><th></th></tr></thead>
-          <tbody>${rows.map(r => `<tr class="${r.owed ? 'is-owed' : ''}">
-            <td>${esc(fullName(r))} <span class="key-meta mono">${esc(r.code)}</span></td>
-            <td>${esc(r.class)}</td>
-            <td>${r.done} of ${yearSets.length}</td>
-            <td><b>${r.earned}</b></td>
-            <td>${r.notes_issued || 0}</td>
-            <td>${r.owed ? `<span class="owed">${r.owed}</span>` : '<span class="key-meta">0</span>'}</td>
-            <td><div class="row-actions">
-              ${r.owed ? `<button class="btn small" data-issue="${esc(r.code)}" data-n="${r.earned}" type="button">Mark ${r.owed} issued</button>` : ''}
-              ${(r.notes_issued || 0) > 0 ? `<button class="btn ghost small" data-issue="${esc(r.code)}" data-n="${(r.notes_issued || 0) - 1}" type="button" title="Undo one">-1</button>` : ''}
-            </div></td></tr>`).join('')}</tbody>
-        </table></div>` : `<p class="empty">${all.length ? 'Nobody matches this filter.' : 'No students on H3 yet. Paste your class list below.'}</p>`}
+          ${groups.length > 1 && !q ? `<button class="linkish" id="t-fold-all" type="button">${anyOpen ? 'Close all' : 'Open all'}</button>` : ''}
+        </span>
       </div>
-      <div class="panel">
-        <h2>Class results</h2>
-        <div class="key-meta">${rows.length} ${rows.length === 1 ? 'student' : 'students'}</div>
-        ${rows.length ? `<div class="tbl-wrap"><table>
-          <thead><tr><th>Student</th>${yearSets.map(s => { const code = splitTitle(s.title).code; return `<th title="${esc(s.title)}">${esc(code || (s.title.length > 22 ? s.title.slice(0, 21) + '...' : s.title))}</th>`; }).join('')}</tr></thead>
-          <tbody>${rows.map(r => `<tr><td>${esc(fullName(r))}</td>${yearSets.map(s => cellFor(r, s)).join('')}</tr>`).join('')}</tbody>
-        </table></div>` : ''}
-      </div>`}
-      ${detail}
-      <div class="panel">
-        <h2>Roster</h2>
+      <p class="key-meta t-rule">Green notes (all years): 1 for every 3 sub-chapters done from any chapters, plus 1 per finished chapter.</p>
+      ${groups.length ? groups.map(g => classCard(g, ctx)).join('') : `<div class="panel"><p class="empty">${all.length ? (filtered ? 'Nobody matches this filter.' : 'No students yet.') : 'No students on H3 yet. Add your class list under Roster below.'}</p></div>`}`}
+      <details class="panel fold" data-fold="roster" ${prefs.roster ? 'open' : ''}>
+        <summary><h2>Roster</h2><span class="key-meta">Add or update students${all.length ? ` · ${all.length} on H3` : ''}</span></summary>
         <p class="key-meta">Paste a class list from Excel: Code, First name, Surname, Class (a header row is fine). Pasting again updates names and classes and never touches green notes.</p>
         <textarea id="paste" rows="5" placeholder="ABC0012&#9;Sam&#9;Smith&#9;7MA1"></textarea>
         <div class="toolbar" style="margin-top:8px">
@@ -1135,35 +1247,67 @@
           <span class="key-meta" id="paste-msg" role="status">${esc(state.pasteNote || '')}</span>
         </div>
         <div id="paste-preview"></div>
-        ${all.length ? `<details class="how" style="margin-top:14px"><summary>Everyone on H3 (${all.length})</summary>
+        ${all.length ? `<details class="how" style="margin-top:14px" ${q ? 'open' : ''}><summary>Everyone on H3 (${all.length})${q ? `, ${rosterGroups.reduce((a, g) => a + g.list.length, 0)} matching` : ''}</summary>
           <div class="tbl-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Class</th><th></th></tr></thead><tbody>
-          ${all.map(r => `<tr><td class="mono">${esc(r.code)}</td><td>${esc(fullName(r))}</td><td>${esc(r.class)}</td><td><button class="btn ghost small" data-remove="${esc(r.code)}" type="button">Remove</button></td></tr>`).join('')}
+          ${rosterGroups.map(g => `<tr class="roster-class"><th colspan="4">${esc(g.cls)} <span class="key-meta">(${g.list.length})</span></th></tr>` +
+            g.list.map(r => `<tr><td class="mono">${esc(r.code)}</td><td>${esc(fullName(r))}</td><td>${esc(r.class)}</td><td><button class="btn ghost small" data-remove="${esc(r.code)}" type="button">Remove</button></td></tr>`).join('')).join('')}
           </tbody></table></div></details>` : ''}
-      </div>
-      <div class="panel">
-        <div class="toolbar" style="justify-content:space-between">
-          <h2>Question bank</h2>
-          <div class="toolbar">
-            <label for="key-set" class="key-meta">Set</label>
-            <select id="key-set">${Notes.chapters(yearSets).map(c => `<optgroup label="Chapter ${esc(c.num)}">${c.sets.map(s => `<option value="${esc(s.id)}" ${s.id === sel ? 'selected' : ''}>${esc(s.title)}</option>`).join('')}</optgroup>`).join('')}</select>
-            <button class="btn ghost" id="toggle-key" type="button">${state.showKey ? 'Hide answers' : 'Show answers'}</button>
-          </div>
+      </details>
+      <details class="panel fold" data-fold="bank" ${prefs.bank ? 'open' : ''}>
+        <summary><h2>Question bank</h2><span class="key-meta">${SETS.length} ${SETS.length === 1 ? 'set' : 'sets'}, ${SETS.reduce((a, s) => a + s.questions.length, 0)} questions in total</span></summary>
+        <div class="toolbar" style="margin-top:10px">
+          <label for="key-set" class="key-meta">Set</label>
+          <select id="key-set">${chapters.map(c => `<optgroup label="Chapter ${esc(c.num)}">${c.sets.map(s => `<option value="${esc(s.id)}" ${s.id === sel ? 'selected' : ''}>${esc(s.title)}</option>`).join('')}</optgroup>`).join('')}</select>
+          <button class="btn ghost" id="toggle-key" type="button">${state.showKey ? 'Hide answers' : 'Show answers'}</button>
         </div>
-        <div class="key-meta">${SETS.length} ${SETS.length === 1 ? 'set' : 'sets'}, ${SETS.reduce((a, s) => a + s.questions.length, 0)} questions in total</div>
         <div style="margin-top:10px">
-          ${set ? set.questions.map((q, i) => `${q.stem && (i === 0 || set.questions[i - 1].stem !== q.stem) ? `<p class="key-meta" style="margin:14px 0 0;font-weight:700;color:var(--ink)">${mt(q.stem)}</p>` : ''}<div class="key-q"><div class="qnum">${esc(q.label || i + 1)}</div><div>
-            <div class="prompt" style="margin:0">${mt(q.prompt)}</div>
-            ${q.type === 'choice' ? `<div class="key-meta">${(q.options || []).map((o, j) => `${'ABCDEFGH'[j]}. ${esc(o)}`).join(' &nbsp; ')}</div>` : ''}
-            ${state.showKey ? `<div class="key-ans">${esc(keyText(q))}</div>` : ''}
-            <div class="key-meta">${esc(keyMeta(q))}</div>
+          ${set && prefs.bank ? set.questions.map((qq, i) => `${qq.stem && (i === 0 || set.questions[i - 1].stem !== qq.stem) ? `<p class="key-meta" style="margin:14px 0 0;font-weight:700;color:var(--ink)">${mt(qq.stem)}</p>` : ''}<div class="key-q"><div class="qnum">${esc(qq.label || i + 1)}</div><div>
+            <div class="prompt" style="margin:0">${mt(qq.prompt)}</div>
+            ${qq.type === 'choice' ? `<div class="key-meta">${(qq.options || []).map((o, j) => `${'ABCDEFGH'[j]}. ${esc(o)}`).join(' &nbsp; ')}</div>` : ''}
+            ${state.showKey ? `<div class="key-ans">${esc(keyText(qq))}</div>` : ''}
+            <div class="key-meta">${esc(keyMeta(qq))}</div>
           </div></div>`).join('') : ''}
         </div>
-      </div>
+      </details>
       <p class="hint"><button class="linkish" id="staff-out" type="button">Forget the staff key on this device</button></p>`;
     state.pasteNote = '';
 
+    app.querySelectorAll('.tbl-wrap[data-scroll]').forEach(w => { if (scrolls[w.dataset.scroll]) w.scrollLeft = scrolls[w.dataset.scroll]; });
+    // A half-typed class list survives the refresh.
+    if (state.pasteText) {
+      document.getElementById('paste').value = state.pasteText;
+      document.getElementById('paste-class').value = state.pasteClass || '';
+      previewImport();
+    }
+
     const on = (id, ev, fn) => { const n = document.getElementById(id); if (n) n.addEventListener(ev, fn); };
-    app.querySelectorAll('td.cell button').forEach(b => b.addEventListener('click', () => {
+
+    // Opening or closing a card. "toggle" also fires for cards that were
+    // built open, so only act on a real change. A card that has just been
+    // opened is rebuilt so its table appears (closed cards don't build one).
+    app.querySelectorAll('details[data-fold]').forEach(d => d.addEventListener('toggle', () => {
+      const kind = d.dataset.fold;
+      if (kind === 'roster' || kind === 'bank') {
+        if (prefs[kind] === d.open) return;
+        prefs[kind] = d.open; saveTPrefs();
+        if (kind === 'bank' && d.open) viewTeacher();
+        return;
+      }
+      if (q) return;                      // a search opens every match for now
+      const cls = d.dataset.cls;
+      if (!!prefs.open[cls] === d.open) return;
+      if (d.open) prefs.open[cls] = true; else delete prefs.open[cls];
+      saveTPrefs();
+      if (d.open) viewTeacher();
+    }));
+    app.querySelectorAll('[data-cls-chap]').forEach(b => b.addEventListener('click', () => {
+      const key = year + '|' + b.dataset.clsChap;
+      if (b.dataset.chap) prefs.chapter[key] = b.dataset.chap; else delete prefs.chapter[key];
+      saveTPrefs();
+      state.teacherDetail = null;
+      viewTeacher();
+    }));
+    app.querySelectorAll('td.cell button[data-stu]').forEach(b => b.addEventListener('click', () => {
       state.teacherDetail = { stu: b.dataset.stu, setId: b.dataset.set };
       viewTeacher();
       const d = document.getElementById('detail'); if (d) d.scrollIntoView({ block: 'nearest' });
@@ -1173,12 +1317,29 @@
     on('close-detail', 'click', () => { state.teacherDetail = null; viewTeacher(); });
     on('key-set', 'change', (e) => { state.teacherSet = e.target.value; viewTeacher(); });
     on('toggle-key', 'click', () => { state.showKey = !state.showKey; viewTeacher(); });
-    on('t-class', 'change', (e) => { state.teacherClass = e.target.value; viewTeacher(); });
+    on('t-class', 'change', (e) => {
+      state.teacherClass = e.target.value;
+      if (state.teacherClass) { prefs.open[state.teacherClass] = true; saveTPrefs(); }
+      viewTeacher();
+    });
     on('t-year', 'change', (e) => { state.teacherYear = Number(e.target.value); state.teacherSet = null; state.teacherDetail = null; viewTeacher(); });
     on('owed-only', 'change', (e) => { state.owedOnly = e.target.checked; viewTeacher(); });
+    on('t-fold-all', 'click', () => {
+      if (anyOpen) groups.forEach(g => { delete prefs.open[g.cls]; });
+      else groups.forEach(g => { prefs.open[g.cls] = true; });
+      saveTPrefs();
+      viewTeacher();
+    });
+    on('t-search', 'input', (e) => {
+      state.teacherSearch = e.target.value;
+      const caret = e.target.selectionStart;
+      viewTeacher();
+      const s = document.getElementById('t-search');
+      if (s) { s.focus(); try { s.setSelectionRange(caret, caret); } catch (err) {} }
+    });
     on('t-refresh', 'click', () => loadOverview());
-    on('paste', 'input', previewImport);
-    on('paste-class', 'input', previewImport);
+    on('paste', 'input', (e) => { state.pasteText = e.target.value; previewImport(); });
+    on('paste-class', 'input', (e) => { state.pasteClass = e.target.value; previewImport(); });
     on('import', 'click', runImport);
     on('staff-out', 'click', () => {
       state.staff = false; state.staffKey = ''; store(LS_STAFF, null); renderWho();
