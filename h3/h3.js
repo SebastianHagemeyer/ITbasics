@@ -951,7 +951,18 @@
     return '';
   }
   const looksLikeCode = (v) => /^[A-Za-z]{2,4}\d{2,5}$/.test(String(v).trim());
-  const splitLine = (line) => line.indexOf('\t') !== -1 ? line.split('\t') : line.split(',');
+  // Excel pastes tabs; CSV has commas. A line typed with only spaces
+  // ("ADA0039 Cameron Adamson 8MATA") becomes code, first name(s), surname,
+  // and a class if the last word starts with a digit (7A, 8MATA, 10ITA).
+  function splitLine(line) {
+    if (line.indexOf('\t') !== -1) return line.split('\t');
+    if (line.indexOf(',') !== -1) return line.split(',');
+    const w = line.trim().split(/\s+/);
+    if (w.length < 2 || !looksLikeCode(w[0])) return [line];
+    const cls = w.length > 2 && /^\d{1,2}[A-Za-z0-9]{0,10}$/.test(w[w.length - 1]) ? w.pop() : '';
+    const code = w.shift(), last = w.length > 1 ? w.pop() : '';
+    return [code, w.join(' '), last, cls];
+  }
   function parseClassList(text, defaultClass) {
     const lines = text.split(/\r?\n/).map(l => l.replace(/\s+$/, '')).filter(l => l.trim());
     if (!lines.length) return { rows: [], skipped: [] };
