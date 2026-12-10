@@ -887,6 +887,44 @@
     });
   }
 
+  // ---- demo classes (playground only) ----
+  // /h3test/?demo#teacher adds three made-up Year 8 classes of 20, with
+  // made-up progress, so the teacher view can be tried with a full room.
+  // They live only in this browser tab: nothing about them is sent to the
+  // database, and Give, -1 and Remove on them change only the local copy.
+  const DEMO = new URLSearchParams(location.search).has('demo');
+  const DEMO_CLASSES = ['8MATA-27', '8MATB-27', '8MATC-27'];
+  const isDemo = (code) => DEMO && /^DEMO\d+$/.test(code);
+  let demoRows = null;
+  function makeDemoRows() {
+    // Chapter order, so made-up progress fills Ch 1 before Ch 2 like a real class.
+    const sets = Notes.chapters(SETS.filter(s => (s.year || 7) === 8)).reduce((a, c) => a.concat(c.sets), []);
+    const first = ['Sam', 'Ava', 'Noah', 'Mia', 'Leo', 'Zara', 'Omar', 'Ivy', 'Jack', 'Aisha', 'Liam', 'Hana', 'Ethan', 'Sofia', 'Ali', 'Grace', 'Ryan', 'Nina', 'Kai', 'Ruby'];
+    const last = ['Smith', 'Nguyen', 'Khan', 'Brown', 'Patel', 'Ahmadi', 'Wilson', 'Tran', 'Singh', 'Lee', 'Martin', 'Hassan', 'Kelly', 'Chen', 'Ali', 'Jones', 'Murphy', 'Pham', 'Clark', 'Ward'];
+    let seed = 2027;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const rows = [];
+    DEMO_CLASSES.forEach((cls, ci) => {
+      for (let i = 0; i < 20; i++) {
+        const n = ci * 20 + i;
+        const reach = Math.floor(rnd() * rnd() * 30);   // most near the start, a few well ahead
+        const res = {};
+        for (let k = 0; k < reach && k < sets.length; k++) {
+          const s = sets[k], full = rnd() < 0.7, r = {};
+          s.questions.forEach((q, j) => { if (full || j < s.questions.length * rnd()) r[q.id] = { v: '1', ok: full || rnd() < 0.6, n: 1, t: 0 }; });
+          res[s.id] = r;
+        }
+        rows.push({
+          code: 'DEMO' + String(n + 1).padStart(3, '0'),
+          first_name: first[i], last_name: last[(i * 7 + ci) % 20], class: cls,
+          notes_issued: Math.floor(rnd() * 3), sets: res,
+          updated_at: reach ? new Date(Date.now() - Math.floor(rnd() * 14) * 86400000).toISOString() : null,
+        });
+      }
+    });
+    return rows;
+  }
+
   let overviewTimer = null;
   async function loadOverview() {
     if (!state.staff || !db) return;
@@ -894,6 +932,11 @@
       const res = await db.rpc('h3_overview', { p_key: state.staffKey });
       if (res.error) throw res.error;
       state.overview = res.data || [];
+      if (DEMO) {
+        await loadYear(8);
+        if (!demoRows) demoRows = makeDemoRows();
+        state.overview = state.overview.concat(demoRows);
+      }
       state.overviewError = '';
     } catch (e) {
       state.overviewError = niceError(e);
@@ -918,6 +961,11 @@
   function fullName(r) { return ((r.first_name || '') + ' ' + (r.last_name || '')).trim() || r.code; }
 
   async function setIssued(code, n) {
+    if (isDemo(code)) {
+      demoRows.forEach(r => { if (r.code === code) r.notes_issued = Math.max(0, n); });
+      viewTeacher();
+      return;
+    }
     try {
       const res = await db.rpc('h3_set_issued', { p_key: state.staffKey, p_code: code, p_issued: n });
       if (res.error) throw res.error;
@@ -930,6 +978,12 @@
   async function removeStudent(code) {
     const row = (state.overview || []).find(r => r.code === code);
     if (!confirm(`Remove ${row ? fullName(row) : code} from H3? Their saved work is deleted too.`)) return;
+    if (isDemo(code)) {
+      demoRows = demoRows.filter(r => r.code !== code);
+      state.overview = state.overview.filter(r => r.code !== code);
+      viewTeacher();
+      return;
+    }
     try {
       const res = await db.rpc('h3_remove_student', { p_key: state.staffKey, p_code: code });
       if (res.error) throw res.error;
@@ -1160,7 +1214,7 @@
   function viewTeacher() {
     if (!state.staff) { viewStaffGate(); return; }
     startOverviewTimer();
-    if (!YEARS.includes(state.teacherYear)) state.teacherYear = 7;
+    if (!YEARS.includes(state.teacherYear)) state.teacherYear = DEMO ? 8 : 7;
     const year = state.teacherYear;
     const prefs = tPrefs();
     const yearSets = SETS.filter(s => (s.year || 7) === year);
@@ -1234,6 +1288,7 @@
           ${groups.length > 1 && !q ? `<button class="linkish" id="t-fold-all" type="button">${anyOpen ? 'Close all' : 'Open all'}</button>` : ''}
         </span>
       </div>
+      ${DEMO ? `<p class="t-demo">Demo on: ${DEMO_CLASSES.map(esc).join(', ')} are made-up Year 8 students, shown only in this tab. <a href="${esc(location.pathname)}#teacher">Turn off</a></p>` : ''}
       <p class="key-meta t-rule">Green notes (all years): 1 for every 3 sub-chapters done from any chapters, plus 1 per finished chapter.</p>
       ${groups.length ? groups.map(g => classCard(g, ctx)).join('') : `<div class="panel"><p class="empty">${all.length ? (filtered ? 'Nobody matches this filter.' : 'No students yet.') : 'No students on H3 yet. Add your class list under Roster below.'}</p></div>`}`}
       <details class="panel fold" data-fold="roster" ${prefs.roster ? 'open' : ''}>
