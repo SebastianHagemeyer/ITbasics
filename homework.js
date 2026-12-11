@@ -135,7 +135,17 @@
     if (!hw || !copy) return;
     var open = sets.filter(function (s) { return s.done < s.total; });
     if (!open.length) {
-      plainHero(sets.length ? '<a class="hero-hw-pill done" id="hero-hw-pill" href="#homework-panel">Homework done ✓</a>' : "");
+      // All done: no takeover and no "!", just a green pill. The finished
+      // list stays folded away until the pill is clicked.
+      if (!sets.length) { plainHero(""); return; }
+      plainHero('<button type="button" class="hero-hw-pill done" id="hero-hw-pill" aria-expanded="false" aria-controls="homework-panel">Homework done ✓</button>', true);
+      var pill = el("hero-hw-pill"), list = el("homework-panel");
+      pill.addEventListener("click", function () {
+        var opening = list.hidden;
+        list.hidden = !opening;
+        pill.setAttribute("aria-expanded", String(opening));
+        if (opening) list.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
       return;
     }
     // sets arrive newest first, so this is the most recently set unfinished one.
