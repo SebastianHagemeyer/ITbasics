@@ -57,6 +57,17 @@
     return "due " + when;
   }
 
+  // A set left untitled is called "Homework: 11 Dec" (the day it was set,
+  // teacher.js). On that same day it reads "Homework: Today"; after that the
+  // date says when it was given. A title the teacher typed is left alone.
+  function setTitle(hw) {
+    var t = String(hw.title || "");
+    if (!/^Homework: \d{1,2} [A-Za-z]{3,4}\.?$/.test(t) || !hw.created_at) return t;
+    var made = new Date(hw.created_at), now = new Date();
+    var same = made.getFullYear() === now.getFullYear() && made.getMonth() === now.getMonth() && made.getDate() === now.getDate();
+    return same ? "Homework: Today" : t;
+  }
+
   var STATUS = {
     done:    { cls: "done",    text: "Done ✓" },
     started: { cls: "started", text: "Started" },
@@ -135,7 +146,7 @@
       '<p class="eyebrow' + (urgent ? " hw-eyebrow-urgent" : "") + '">Homework' + (due ? " · " + escapeHtml(due) : "") + "</p>" +
       "<h1>Hey " + escapeHtml(name) + ", homework first.</h1>" +
       '<div class="hw-set hero-hw-set">' +
-        '<div class="hw-set-head"><strong>' + escapeHtml(focus.hw.title) + '</strong>' +
+        '<div class="hw-set-head"><strong>' + escapeHtml(setTitle(focus.hw)) + '</strong>' +
           '<span class="hw-set-meta">' + focus.done + "/" + focus.total + " done</span></div>" +
         '<ul class="hw-list">' + focus.items.map(function (x) {
           var st = STATUS[x.status];
@@ -171,7 +182,7 @@
     var sb = window.ITBasics.client();
 
     var res = await sb.from("homework")
-      .select("id, class, title, items, due_date")
+      .select("id, class, title, items, due_date, created_at")
       .in("class", [student.class || "", "ALL"])
       .order("created_at", { ascending: false });
     if (res.error || !res.data || !res.data.length) { clearPanel(host); return; }
@@ -206,7 +217,7 @@
       html +=
         '<div class="hw-set' + (allDone ? " all-done" : "") + '">' +
           '<div class="hw-set-head">' +
-            '<strong>' + escapeHtml(hw.title) + '</strong>' +
+            '<strong>' + escapeHtml(setTitle(hw)) + '</strong>' +
             '<span class="hw-set-meta">' + doneCount + '/' + items.length + ' done' +
               (due ? ' · <span class="hw-due' + (due.indexOf("was due") === 0 || due === "due TODAY" ? " urgent" : "") + '">' + escapeHtml(due) + '</span>' : '') +
             '</span>' +
