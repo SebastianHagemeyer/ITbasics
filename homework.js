@@ -44,9 +44,12 @@
 
   function dueLabel(iso) {
     if (!iso) return "";
-    var d = new Date(iso + "T23:59:59");
+    // Whole calendar days between today and the due date (both at midnight),
+    // so homework due today says "due TODAY" all day, not "due tomorrow".
+    var d = new Date(iso + "T00:00:00");
     if (isNaN(d)) return "";
-    var days = Math.ceil((d - new Date()) / 86400000);
+    var now = new Date(); now.setHours(0, 0, 0, 0);
+    var days = Math.round((d - now) / 86400000);
     var when = d.toLocaleDateString("en-AU", { day: "numeric", month: "short" });
     if (days < 0) return "was due " + when;
     if (days === 0) return "due TODAY";
@@ -63,7 +66,98 @@
   // Signing in happens without a page load, so every early return has to
   // leave the panel hidden and empty: otherwise a signed-out (or signed-in
   // as someone else) view would linger until a refresh.
+  // ---- the hero takeover -------------------------------------------------
+  // Unfinished homework replaces the "Hey Sara, let's code." greeting, so it
+  // is the first thing a student sees. "Hide for now" puts the greeting back
+  // for the rest of the day, with a small pill to bring it back; a new set
+  // from the teacher shows straight away even if they hid the old one.
+  var HIDE_KEY = "itbasics-hw-hidden";
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  }
+  function hiddenIds() {
+    try {
+      var h = JSON.parse(localStorage.getItem(HIDE_KEY));
+      return h && h.day === today() && Array.isArray(h.ids) ? h.ids : [];
+    } catch (e) { return []; }
+  }
+  function setHidden(ids) {
+    try {
+      if (ids) localStorage.setItem(HIDE_KEY, JSON.stringify({ day: today(), ids: ids }));
+      else localStorage.removeItem(HIDE_KEY);
+    } catch (e) {}
+  }
+
+  // Back to the plain greeting, with an optional pill above it.
+  function plainHero(pillHtml) {
+    var copy = document.querySelector(".hero-copy:not(.hero-hw)");
+    var hw = el("hero-hw");
+    if (hw) { hw.hidden = true; hw.innerHTML = ""; }
+    if (copy) copy.hidden = false;
+    var old = el("hero-hw-pill");
+    if (old) old.remove();
+    if (copy && pillHtml) copy.insertAdjacentHTML("afterbegin", pillHtml);
+  }
+
+  // sets: [{ hw, items: [{ item, status }], done, total, due }] for this student.
+  function paintHero(student, sets) {
+    var hw = el("hero-hw");
+    var copy = document.querySelector(".hero-copy:not(.hero-hw)");
+    if (!hw || !copy) return;
+    var open = sets.filter(function (s) { return s.done < s.total; });
+    if (!open.length) {
+      plainHero(sets.length ? '<a class="hero-hw-pill done" id="hero-hw-pill" href="#homework-panel">Homework done ✓</a>' : "");
+      return;
+    }
+    // Most urgent first: overdue and soonest due, then the newest without a date.
+    open.sort(function (a, b) {
+      var ad = a.hw.due_date || "9999", bd = b.hw.due_date || "9999";
+      return ad < bd ? -1 : ad > bd ? 1 : 0;
+    });
+    var focus = open[0];
+    var ids = open.map(function (s) { return s.hw.id; });
+    var hidden = hiddenIds();
+    if (ids.every(function (id) { return hidden.indexOf(id) !== -1; })) {
+      plainHero('<button type="button" class="hero-hw-pill" id="hero-hw-pill" title="Show your homework">' +
+        '<span class="hw-bang" aria-hidden="true">!</span>Homework · ' +
+        focus.done + "/" + focus.total + " done · <u>Show</u></button>");
+      el("hero-hw-pill").addEventListener("click", function () { setHidden(null); paintHero(student, sets); });
+      return;
+    }
+
+    var next = focus.items.filter(function (x) { return x.status !== "done"; })[0];
+    var nextLabel = window.HWStatus.itemLabel(next.item).replace(/\s*\([^)]*\)$/, "");   // "AI Tools (module)" -> "AI Tools"
+    var due = focus.due;
+    var urgent = due && (due.indexOf("was due") === 0 || due === "due TODAY");
+    var name = (student.first_name || "").trim() || "there";
+    hw.innerHTML =
+      '<p class="eyebrow' + (urgent ? " hw-eyebrow-urgent" : "") + '">Homework' + (due ? " · " + escapeHtml(due) : "") + "</p>" +
+      "<h1>Hey " + escapeHtml(name) + ", homework first.</h1>" +
+      '<div class="hw-set hero-hw-set">' +
+        '<div class="hw-set-head"><strong>' + escapeHtml(focus.hw.title) + '</strong>' +
+          '<span class="hw-set-meta">' + focus.done + "/" + focus.total + " done</span></div>" +
+        '<ul class="hw-list">' + focus.items.map(function (x) {
+          var st = STATUS[x.status];
+          return '<li class="hw-item"><a href="' + escapeHtml(window.HWStatus.itemHref(x.item)) + '">' +
+            escapeHtml(window.HWStatus.itemLabel(x.item)) + '</a><span class="hw-chip ' + st.cls + '">' + st.text + "</span></li>";
+        }).join("") + "</ul>" +
+      "</div>" +
+      '<div class="hero-ctas">' +
+        '<a class="btn btn-primary" href="' + escapeHtml(window.HWStatus.itemHref(next.item)) + '">' +
+          (next.status === "started" ? "Keep going: " : "Start: ") + escapeHtml(nextLabel) + "</a>" +
+        '<button type="button" class="btn btn-ghost" id="hero-hw-hide">Hide for now</button>' +
+        (open.length > 1 ? '<a class="hero-hw-more" href="#homework-panel">+' + (open.length - 1) + " more below</a>" : "") +
+      "</div>";
+    var oldPill = el("hero-hw-pill");
+    if (oldPill) oldPill.remove();
+    copy.hidden = true;
+    hw.hidden = false;
+    el("hero-hw-hide").addEventListener("click", function () { setHidden(ids); paintHero(student, sets); });
+  }
+
   function clearPanel(host) {
+    plainHero("");
     if (!host) return;
     host.innerHTML = "";
     host.hidden = true;
@@ -90,11 +184,14 @@
     catch (e) { clearPanel(host); return; }
 
     var html = "";
+    var heroSets = [];
     res.data.forEach(function (hw) {
       var items = hw.items || [];
       var doneCount = 0;
+      var heroItems = [];
       var rows = items.map(function (item) {
         var status = window.HWStatus.itemStatus(item, data);
+        heroItems.push({ item: item, status: status });
         if (status === "done") doneCount++;
         var s = STATUS[status];
         return '<li class="hw-item">' +
@@ -105,6 +202,7 @@
       }).join("");
       var due = dueLabel(hw.due_date);
       var allDone = doneCount === items.length && items.length > 0;
+      if (items.length) heroSets.push({ hw: hw, items: heroItems, done: doneCount, total: items.length, due: due });
       html +=
         '<div class="hw-set' + (allDone ? " all-done" : "") + '">' +
           '<div class="hw-set-head">' +
@@ -120,6 +218,7 @@
     if (run !== latestRun) return;   // a newer sign-in overtook this one
     host.innerHTML = '<h2>Your homework</h2>' + html;
     host.hidden = false;
+    paintHero(student, heroSets);
   }
 
   // Every boot gets a ticket; only the newest one is allowed to paint, so a

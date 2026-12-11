@@ -2286,6 +2286,54 @@ h2.step-toggle {
 .hw-chip.started { background: rgba(255, 196, 0, 0.2);  color: #7a5c00; }
 .hw-chip.todo    { background: rgba(220, 53, 69, 0.12); color: #b02a37; }
 
+/* Homework in the hero: unfinished homework takes the greeting's place
+   (homework.js), with the set's checklist and a button to the next item. */
+.hero-hw h1 { margin-bottom: 18px; }
+.hw-eyebrow-urgent { color: var(--danger); }
+.hero-hw-set { background: var(--bg); margin: 0 0 22px; }
+.hero-hw .hero-ctas { align-items: center; }
+.hero-hw-more { color: var(--muted); font-weight: 700; font-size: 0.9rem; }
+/* Hidden for today: a pill above the greeting brings it back. The "!"
+   gives a small shake every few seconds so it isn't forgotten. */
+.hero-hw-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 5px 14px 5px 5px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.hero-hw-pill:hover { border-color: var(--muted); }
+.hero-hw-pill.done { padding-left: 14px; color: var(--success-text); cursor: pointer; }
+.hw-bang {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--danger-fill);
+  color: #fff;   /* white on the red fill, in both themes */
+  font-weight: 900;
+  line-height: 1;
+  animation: hw-wiggle 3.2s ease-in-out infinite;
+}
+@keyframes hw-wiggle {
+  0%, 78%, 100% { transform: rotate(0); }
+  82% { transform: rotate(-16deg); }
+  86% { transform: rotate(14deg); }
+  90% { transform: rotate(-10deg); }
+  94% { transform: rotate(6deg); }
+}
+@media (prefers-reduced-motion: reduce) { .hw-bang { animation: none; } }
+
 /* Homework builder on the teacher page. */
 .hw-builder {
   margin-top: 34px;
