@@ -2292,7 +2292,8 @@ h2.step-toggle {
 .hw-eyebrow-urgent { color: var(--danger); }
 .hero-hw-set { background: var(--bg); margin: 0 0 22px; }
 .hero-hw .hero-ctas { align-items: center; }
-.hero-hw-more { color: var(--muted); font-weight: 700; font-size: 0.9rem; }
+.hero-hw-more { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 700; font-size: 0.95rem; text-decoration: underline; cursor: pointer; }
+.hero-hw-more:hover { color: var(--text); }
 /* Hidden for today: a pill above the greeting brings it back. The "!"
    gives a small shake every few seconds so it isn't forgotten. */
 .hero-hw-pill {

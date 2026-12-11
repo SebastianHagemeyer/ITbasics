@@ -100,12 +100,28 @@
     } catch (e) {}
   }
 
-  // Back to the plain greeting, with an optional pill above it.
+  // The hero's set as a checklist card (its due date is in the eyebrow above).
+  function heroSetHtml(set) {
+    return '<div class="hw-set hero-hw-set">' +
+      '<div class="hw-set-head"><strong>' + escapeHtml(setTitle(set.hw)) + '</strong>' +
+        '<span class="hw-set-meta">' + set.done + "/" + set.total + " done</span></div>" +
+      '<ul class="hw-list">' + set.items.map(function (x) {
+        var st = STATUS[x.status];
+        return '<li class="hw-item"><a href="' + escapeHtml(window.HWStatus.itemHref(x.item)) + '">' +
+          escapeHtml(window.HWStatus.itemLabel(x.item)) + '</a><span class="hw-chip ' + st.cls + '">' + st.text + "</span></li>";
+      }).join("") + "</ul>" +
+    "</div>";
+  }
+
+  // Back to the plain greeting, with an optional pill above it. The full
+  // "Your homework" list below comes back too (the takeover hides it).
   function plainHero(pillHtml) {
     var copy = document.querySelector(".hero-copy:not(.hero-hw)");
     var hw = el("hero-hw");
     if (hw) { hw.hidden = true; hw.innerHTML = ""; }
     if (copy) copy.hidden = false;
+    var panel = el("homework-panel");
+    if (panel && panel.innerHTML) panel.hidden = false;
     var old = el("hero-hw-pill");
     if (old) old.remove();
     if (copy && pillHtml) copy.insertAdjacentHTML("afterbegin", pillHtml);
@@ -145,26 +161,30 @@
     hw.innerHTML =
       '<p class="eyebrow' + (urgent ? " hw-eyebrow-urgent" : "") + '">Homework' + (due ? " · " + escapeHtml(due) : "") + "</p>" +
       "<h1>Hey " + escapeHtml(name) + ", homework first.</h1>" +
-      '<div class="hw-set hero-hw-set">' +
-        '<div class="hw-set-head"><strong>' + escapeHtml(setTitle(focus.hw)) + '</strong>' +
-          '<span class="hw-set-meta">' + focus.done + "/" + focus.total + " done</span></div>" +
-        '<ul class="hw-list">' + focus.items.map(function (x) {
-          var st = STATUS[x.status];
-          return '<li class="hw-item"><a href="' + escapeHtml(window.HWStatus.itemHref(x.item)) + '">' +
-            escapeHtml(window.HWStatus.itemLabel(x.item)) + '</a><span class="hw-chip ' + st.cls + '">' + st.text + "</span></li>";
-        }).join("") + "</ul>" +
-      "</div>" +
+      heroSetHtml(focus) +
       '<div class="hero-ctas">' +
         '<a class="btn btn-primary" href="' + escapeHtml(window.HWStatus.itemHref(next.item)) + '">' +
           (next.status === "started" ? "Keep going: " : "Start: ") + escapeHtml(nextLabel) + "</a>" +
         '<button type="button" class="btn btn-ghost" id="hero-hw-hide">Hide for now</button>' +
-        (open.length > 1 ? '<a class="hero-hw-more" href="#homework-panel">+' + (open.length - 1) + " more below</a>" : "") +
+        (sets.length > 1 ? '<button type="button" class="hero-hw-more" id="hero-hw-more" aria-expanded="false" aria-controls="homework-panel">+' + (sets.length - 1) + " more</button>" : "") +
       "</div>";
     var oldPill = el("hero-hw-pill");
     if (oldPill) oldPill.remove();
     copy.hidden = true;
     hw.hidden = false;
+    // While the hero shows homework, the full "Your homework" list below stays
+    // hidden: "+N more" (the other sets) opens it and scrolls down to it.
+    var panel = el("homework-panel");
+    if (panel) panel.hidden = true;
     el("hero-hw-hide").addEventListener("click", function () { setHidden(ids); paintHero(student, sets); });
+    var more = el("hero-hw-more");
+    if (more && panel) more.addEventListener("click", function () {
+      var opening = panel.hidden;
+      panel.hidden = !opening;
+      more.setAttribute("aria-expanded", String(opening));
+      more.textContent = opening ? "Show less" : "+" + (sets.length - 1) + " more";
+      if (opening) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   function clearPanel(host) {
