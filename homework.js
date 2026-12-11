@@ -100,11 +100,11 @@
     } catch (e) {}
   }
 
-  // The hero's set as a checklist card (its due date is in the eyebrow above).
+  // The hero's set as a checklist card (its due date and the overall count
+  // are in the eyebrow above).
   function heroSetHtml(set) {
     return '<div class="hw-set hero-hw-set">' +
-      '<div class="hw-set-head"><strong>' + escapeHtml(setTitle(set.hw)) + '</strong>' +
-        '<span class="hw-set-meta">' + set.done + "/" + set.total + " done</span></div>" +
+      '<div class="hw-set-head"><strong>' + escapeHtml(setTitle(set.hw)) + "</strong></div>" +
       '<ul class="hw-list">' + set.items.map(function (x) {
         var st = STATUS[x.status];
         return '<li class="hw-item"><a href="' + escapeHtml(window.HWStatus.itemHref(x.item)) + '">' +
@@ -138,17 +138,16 @@
       plainHero(sets.length ? '<a class="hero-hw-pill done" id="hero-hw-pill" href="#homework-panel">Homework done ✓</a>' : "");
       return;
     }
-    // Most urgent first: overdue and soonest due, then the newest without a date.
-    open.sort(function (a, b) {
-      var ad = a.hw.due_date || "9999", bd = b.hw.due_date || "9999";
-      return ad < bd ? -1 : ad > bd ? 1 : 0;
-    });
+    // sets arrive newest first, so this is the most recently set unfinished one.
     var focus = open[0];
+    // Done out of everything assigned, across every set: "0/3 done".
+    var allDone = 0, allTotal = 0;
+    sets.forEach(function (s) { allDone += s.done; allTotal += s.total; });
     var ids = open.map(function (s) { return s.hw.id; });
     var hidden = hiddenIds();
     if (ids.every(function (id) { return hidden.indexOf(id) !== -1; })) {
       plainHero('<button type="button" class="hero-hw-pill bang-only" id="hero-hw-pill" title="Show your homework" ' +
-        'aria-label="Show your homework (' + focus.done + " of " + focus.total + ' done)"><span class="hw-bang" aria-hidden="true">!</span></button>', true);
+        'aria-label="Show your homework (' + allDone + " of " + allTotal + ' done)"><span class="hw-bang" aria-hidden="true">!</span></button>', true);
       el("hero-hw-pill").addEventListener("click", function () { setHidden(null); paintHero(student, sets); });
       return;
     }
@@ -159,7 +158,7 @@
     var urgent = due && (due.indexOf("was due") === 0 || due === "due TODAY");
     var name = (student.first_name || "").trim() || "there";
     hw.innerHTML =
-      '<p class="eyebrow' + (urgent ? " hw-eyebrow-urgent" : "") + '">Homework' + (due ? " · " + escapeHtml(due) : "") + "</p>" +
+      '<p class="eyebrow' + (urgent ? " hw-eyebrow-urgent" : "") + '">Homework · ' + allDone + "/" + allTotal + " done" + (due ? " · " + escapeHtml(due) : "") + "</p>" +
       "<h1>Hey " + escapeHtml(name) + ", homework first.</h1>" +
       heroSetHtml(focus) +
       '<div class="hero-ctas">' +
