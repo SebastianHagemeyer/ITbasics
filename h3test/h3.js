@@ -1100,7 +1100,6 @@
     app.innerHTML = `
       <div class="narrow lb">
         <h2>Leaderboard</h2>
-        <p class="lede">Questions you've got right. One you retry until it's right still counts.</p>
         ${DEMO ? `<p class="t-demo">Demo on: you're shown in ${esc(DEMO_CLASSES[0])} with made-up classmates and a made-up school. <a href="${esc(location.pathname)}#leaderboard">Turn off</a></p>` : ''}
         <div class="lb-controls">
           <div class="lb-seg" role="group" aria-label="Who">${pill('scope', 'class', 'My class', peopleIcon)}${pill('scope', 'school', 'Whole school', globeIcon)}</div>
