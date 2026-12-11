@@ -733,3 +733,8 @@ tr.roster-class th { padding-top: 16px; color: var(--ink); font-size: 14px; }
 .lb-row.is-idle .lb-pic, .lb-row.is-idle .lb-nm { opacity: .45; }
 .lb-row.is-idle .lb-place { background: transparent; color: var(--muted); }
 .lb-row.is-idle .lb-count, .lb-row.is-idle .lb-count b { color: var(--muted); font-weight: 400; }
+
+/* Class card tools row: view switch, then the Book picker */
+.cls-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.cls-tools .cls-mode { margin-bottom: 0; }
+.t-book { display: inline-flex; align-items: center; gap: 8px; }

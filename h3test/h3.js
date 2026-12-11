@@ -1457,7 +1457,7 @@
     const owedChip = owedNotes ? `<span class="cls-owed">${owedNotes} ${owedNotes === 1 ? 'note' : 'notes'} to hand out</span>` : '';
 
     let body = '';
-    const counting = prefs.mode[cls] === 'count';
+    const counting = prefs.mode[cls] !== 'chapter';   // Question count unless they picked By chapter
     const modeSeg = `<div class="lb-seg cls-mode" role="group" aria-label="View">
         <button type="button" data-cls-mode="${esc(cls)}" data-mode="chapter" aria-pressed="${!counting}">By chapter</button>
         <button type="button" data-cls-mode="${esc(cls)}" data-mode="count" aria-pressed="${counting}">Question count</button>
@@ -1496,7 +1496,7 @@
       if (d && list.some(r => r.code === d.stu) && setById[d.setId]) detail = detailPanel(list.find(r => r.code === d.stu), setById[d.setId]);
 
       body = `<div class="cls-body">
-        ${modeSeg}
+        <div class="cls-tools">${modeSeg}${bookPicker(ctx.year)}</div>
         ${pills}
         <div class="tbl-wrap" data-scroll="${esc(cls)}"><table class="cls-tbl">
           <thead><tr><th class="t-name">Student</th><th title="Sub-chapters done, out of ${ctx.total}">Done /${ctx.total}</th><th title="Green notes earned / handed out">Notes</th><th>Last active</th>${scoreHead}</tr></thead>
@@ -1511,6 +1511,14 @@
       <summary><span class="cls-name" title="${esc(cls)}">${esc(classLabel(cls))}</span><span class="cls-meta">${meta}</span>${owedChip}</summary>
       ${body}
     </details>`;
+  }
+
+  // Which book's chapters and sets the teacher view shows (the question
+  // banks are by year level). One setting: every copy of the picker, in a
+  // class's By chapter view and in the Question bank, changes them all.
+  function bookPicker(year) {
+    if (YEARS.length < 2) return '';
+    return `<label class="key-meta t-book">Book <select data-book>${YEARS.map(y => `<option value="${y}" ${y === year ? 'selected' : ''}>Year ${y}</option>`).join('')}</select></label>`;
   }
 
   function pickClass(c) {
@@ -1635,8 +1643,6 @@
           <p class="lede">Refreshes every 20 seconds. Open a class to see its results.</p>
         </div>
         <div class="toolbar">
-          ${YEARS.length > 1 ? `<label for="t-year" class="key-meta">Year</label>
-          <select id="t-year">${YEARS.map(y => `<option value="${y}" ${y === year ? 'selected' : ''}>Year ${y}</option>`).join('')}</select>` : ''}
           <label for="t-class" class="key-meta">Class</label>
           <select id="t-class"><option value="">All classes</option>${classes.map(c => `<option value="${esc(c)}" ${c === state.teacherClass ? 'selected' : ''}>${esc(classLabel(c))}</option>`).join('')}</select>
           <label for="t-search" class="sr-only">Find a student</label>
@@ -1679,6 +1685,7 @@
       <details class="panel fold" data-fold="bank" ${prefs.bank ? 'open' : ''}>
         <summary><h2>Question bank</h2><span class="key-meta">${SETS.length} ${SETS.length === 1 ? 'set' : 'sets'}, ${SETS.reduce((a, s) => a + s.questions.length, 0)} questions in total</span></summary>
         <div class="toolbar" style="margin-top:10px">
+          ${bookPicker(year)}
           <label for="key-set" class="key-meta">Set</label>
           <select id="key-set">${chapters.map(c => `<optgroup label="Chapter ${esc(c.num)}">${c.sets.map(s => `<option value="${esc(s.id)}" ${s.id === sel ? 'selected' : ''}>${esc(s.title)}</option>`).join('')}</optgroup>`).join('')}</select>
           <button class="btn ghost" id="toggle-key" type="button">${state.showKey ? 'Hide answers' : 'Show answers'}</button>
@@ -1724,7 +1731,7 @@
       if (d.open) viewTeacher();
     }));
     app.querySelectorAll('[data-cls-mode]').forEach(b => b.addEventListener('click', () => {
-      if (b.dataset.mode === 'count') prefs.mode[b.dataset.clsMode] = 'count'; else delete prefs.mode[b.dataset.clsMode];
+      if (b.dataset.mode === 'chapter') prefs.mode[b.dataset.clsMode] = 'chapter'; else delete prefs.mode[b.dataset.clsMode];
       saveTPrefs();
       state.teacherDetail = null;
       viewTeacher();
@@ -1771,7 +1778,9 @@
     };
     on('mc-name-save', 'click', saveName);
     on('mc-name', 'keydown', (e) => { if (e.key === 'Enter') saveName(); });
-    on('t-year', 'change', (e) => { state.teacherYear = Number(e.target.value); state.teacherSet = null; state.teacherDetail = null; viewTeacher(); });
+    app.querySelectorAll('select[data-book]').forEach(sel => sel.addEventListener('change', (e) => {
+      state.teacherYear = Number(e.target.value); state.teacherSet = null; state.teacherDetail = null; viewTeacher();
+    }));
     on('owed-only', 'change', (e) => { state.owedOnly = e.target.checked; viewTeacher(); });
     on('t-fold-all', 'click', () => {
       if (anyOpen) groups.forEach(g => { delete prefs.open[g.cls]; });
