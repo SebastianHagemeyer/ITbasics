@@ -225,6 +225,75 @@ end;
 $$;
 
 
+-- Each teacher's own settings, kept against their staff key (staff_keys,
+-- from supabase-lockdown.sql): the name the teacher view greets them by
+-- (it starts as the key's label) and their classes, in their order. The
+-- first of their classes is the one the teacher view opens on.
+create table if not exists h3_teacher (
+  key         text primary key references staff_keys (key) on delete cascade,
+  name        text  not null default '',
+  classes     jsonb not null default '[]'::jsonb,
+  updated_at  timestamptz not null default now()
+);
+alter table h3_teacher enable row level security;
+revoke all on table h3_teacher from anon, authenticated;
+
+create or replace function h3_teacher_get(p_key text)
+returns table (name text, classes jsonb)
+language plpgsql
+security definer
+set search_path = public
+stable
+as $$
+#variable_conflict use_column
+begin
+  if not it_is_staff(p_key) then
+    raise exception 'Not a staff key.';
+  end if;
+  return query
+    select coalesce(nullif(t.name, ''), k.label, ''), coalesce(t.classes, '[]'::jsonb)
+    from staff_keys k
+    left join h3_teacher t on t.key = k.key
+    where k.key = trim(p_key);
+end;
+$$;
+
+-- Saves both at once. Classes are tidied the way the roster stores them
+-- (upper case, trimmed), duplicates dropped, order kept, at most 30.
+create or replace function h3_teacher_save(p_key text, p_name text, p_classes jsonb)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_classes jsonb;
+begin
+  if not it_is_staff(p_key) then
+    raise exception 'Not a staff key.';
+  end if;
+  if p_classes is null or jsonb_typeof(p_classes) <> 'array' or jsonb_array_length(p_classes) > 30 then
+    raise exception 'Send a list of up to 30 classes.';
+  end if;
+  select coalesce(jsonb_agg(c order by o), '[]'::jsonb) into v_classes
+  from (
+    select c, min(o) as o
+    from (
+      select left(upper(trim(e.value)), 20) as c, e.ord as o
+      from jsonb_array_elements_text(p_classes) with ordinality as e(value, ord)
+    ) x
+    where c <> ''
+    group by c
+  ) d;
+  insert into h3_teacher as t (key, name, classes, updated_at)
+  values (trim(p_key), left(trim(coalesce(p_name, '')), 40), v_classes, now())
+  on conflict (key) do update
+    set name = excluded.name, classes = excluded.classes, updated_at = excluded.updated_at;
+  return true;
+end;
+$$;
+
+
 -- Staff: add or update students from a pasted class list.
 -- p_rows is a JSON array of {code, first_name, last_name, class}.
 -- Returns how many rows were added or updated. Never resets notes_issued.
@@ -317,6 +386,8 @@ revoke all on function h3_signin(text)                    from public;
 revoke all on function h3_save(text, jsonb)               from public;
 revoke all on function h3_set_avatar(text, text, text)    from public;
 revoke all on function h3_overview(text)                  from public;
+revoke all on function h3_teacher_get(text)               from public;
+revoke all on function h3_teacher_save(text, text, jsonb) from public;
 revoke all on function h3_add_students(text, jsonb)       from public;
 revoke all on function h3_remove_student(text, text)      from public;
 revoke all on function h3_set_issued(text, text, int)     from public;
@@ -325,6 +396,8 @@ grant execute on function h3_signin(text)                 to anon, authenticated
 grant execute on function h3_save(text, jsonb)            to anon, authenticated;
 grant execute on function h3_set_avatar(text, text, text) to anon, authenticated;
 grant execute on function h3_overview(text)               to anon, authenticated;
+grant execute on function h3_teacher_get(text)            to anon, authenticated;
+grant execute on function h3_teacher_save(text, text, jsonb) to anon, authenticated;
 grant execute on function h3_add_students(text, jsonb)    to anon, authenticated;
 grant execute on function h3_remove_student(text, text)   to anon, authenticated;
 grant execute on function h3_set_issued(text, text, int)  to anon, authenticated;

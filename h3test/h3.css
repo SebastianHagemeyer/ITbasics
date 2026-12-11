@@ -710,3 +710,22 @@ tr.roster-class th { padding-top: 16px; color: var(--ink); font-size: 14px; }
 .count-tbl tr.is-zero td { color: var(--muted); }
 .count-tbl tfoot td { border-top: 2px solid var(--line); font-weight: 700; }
 .count-tbl .th-link[aria-pressed="true"] { color: var(--ink); }
+
+/* Teacher view: My classes */
+.my-cls { margin: 0 0 14px; }
+.my-cls-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.my-cls-head h3 { margin: 0; font-size: 17px; }
+.mc-name-row { margin: 0 0 12px; }
+.mc-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; align-items: start; }
+.mc-tile-wrap { display: flex; flex-direction: column; gap: 6px; }
+.mc-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; padding: 14px 16px; border: 2px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, transform .12s; }
+.mc-tile:hover { border-color: var(--muted); transform: translateY(-1px); }
+.mc-tile[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.mc-name { font: 800 24px/1.1 var(--f-display); }
+.mc-meta { color: var(--muted); font-size: 13px; }
+.mc-owed { margin-top: 2px; font-size: 12px; }
+.mc-tools { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.mc-add select { width: 100%; min-height: 78px; padding: 0 14px; border: 2px dashed var(--line); border-radius: var(--radius); background: transparent; color: var(--muted); font: 700 15px/1 var(--f-body); cursor: pointer; }
+.mc-add select:hover { border-color: var(--muted); color: var(--ink); }
+.mc-msg { margin: 10px 0 0; }
+@media (prefers-reduced-motion: reduce) { .mc-tile:hover { transform: none; } }

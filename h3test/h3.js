@@ -887,6 +887,7 @@
       if (await keyWorks(val)) {
         state.staffKey = val; state.staff = true; store(LS_STAFF, val);
         renderWho();
+        loadTeacher();
         loadOverview();
         viewTeacher();
       } else {
@@ -1160,6 +1161,43 @@
       ${zeros ? `<p class="key-meta lb-foot">${zeros} more in your class on 0${when}.</p>` : ''}
       ${school ? `<p class="key-meta lb-foot">The top 10 in the school${when}, plus you.</p>` : ''}`;
   }
+
+  // ---------- the teacher's own settings ----------
+  // A name to greet them by and their classes, saved against their staff key
+  // (h3_teacher_get / h3_teacher_save). This device keeps a copy so the page
+  // can open on their first class before the database answers.
+  const LS_TEACHER_ME = 'h3-teacher-me';
+  state.teacher = load(LS_TEACHER_ME, true);
+  const notOnYet = (e) => /h3_teacher|PGRST202|Could not find the function/i.test(String((e && (e.message || e.code)) || ''));
+  async function loadTeacher() {
+    if (!state.staff || !db) return;
+    try {
+      const res = await db.rpc('h3_teacher_get', { p_key: state.staffKey });
+      if (res.error) throw res.error;
+      const row = (Array.isArray(res.data) ? res.data[0] : res.data) || {};
+      state.teacher = { name: row.name || '', classes: Array.isArray(row.classes) ? row.classes : [] };
+      store(LS_TEACHER_ME, state.teacher);
+      state.teacherMsg = '';
+    } catch (e) {
+      if (!state.teacher) state.teacher = { name: '', classes: [] };
+      state.teacherMsg = notOnYet(e) ? "My classes aren't switched on yet, so changes stay on this device." : '';
+    }
+    if (location.hash === '#teacher') viewTeacher();
+  }
+  async function saveTeacher() {
+    store(LS_TEACHER_ME, state.teacher);
+    if (DEMO || !db) return;
+    try {
+      const res = await db.rpc('h3_teacher_save', { p_key: state.staffKey, p_name: state.teacher.name, p_classes: state.teacher.classes });
+      if (res.error) throw res.error;
+      state.teacherMsg = '';
+    } catch (e) {
+      state.teacherMsg = notOnYet(e) ? "My classes aren't switched on yet, so changes stay on this device." : niceError(e);
+    }
+    if (location.hash === '#teacher') viewTeacher();
+  }
+  // "9MATE-27" is Year 9 work, so picking it can set the Year too.
+  const yearOfClass = (c) => { const m = /^(10|[789])(?!\d)/.exec(classLabel(c)); return m ? Number(m[1]) : null; };
 
   let overviewTimer = null;
   async function loadOverview() {
@@ -1478,9 +1516,27 @@
     </details>`;
   }
 
+  function pickClass(c) {
+    state.teacherClass = c;
+    if (c) {
+      tPrefs().open[c] = true; saveTPrefs();
+      const y = yearOfClass(c);
+      if (y && YEARS.includes(y)) { state.teacherYear = y; state.teacherSet = null; }
+    }
+    state.teacherDetail = null;
+  }
+
   function viewTeacher() {
     if (!state.staff) { viewStaffGate(); return; }
     startOverviewTimer();
+    // The first time the page has both the classes and the teacher's own
+    // list, it opens on their first class instead of everyone.
+    if (!state.teacherDefaulted && state.teacher && state.overview && state.overview.length) {
+      state.teacherDefaulted = true;
+      const there = new Set(state.overview.map(r => r.class));
+      const first = (state.teacher.classes || []).find(c => there.has(c));
+      if (first && !state.teacherClass) pickClass(first);
+    }
     if (!YEARS.includes(state.teacherYear)) state.teacherYear = DEMO ? 8 : 7;
     const year = state.teacherYear;
     const prefs = tPrefs();
@@ -1527,11 +1583,58 @@
 
     const loading = state.overview === null;
     const filtered = Boolean(q || state.teacherClass || state.owedOnly);
+    const me = state.teacher || { name: '', classes: [] };
+    const mine = me.classes || [];
+    const editing = !!state.myEdit;
+    const stats = {};
+    all.forEach(r => {
+      const st = stats[r.class] || (stats[r.class] = { n: 0, owed: 0, latest: null });
+      st.n++;
+      st.owed += Math.max(0, Notes.summary(SETS, r.sets || {}).earned - (r.notes_issued || 0));
+      if (r.updated_at && (!st.latest || r.updated_at > st.latest)) st.latest = r.updated_at;
+    });
+    const tile = (c, i) => {
+      const st = stats[c];
+      const meta = st ? `${st.n} ${st.n === 1 ? 'student' : 'students'}` : 'no students yet';
+      return `<div class="mc-tile-wrap">
+        <button type="button" class="mc-tile" data-mc="${esc(c)}" aria-pressed="${c === state.teacherClass}" title="${esc(c)}">
+          <span class="mc-name">${esc(classLabel(c))}</span>
+          <span class="mc-meta">${esc(meta)}${st && st.latest ? ` · ${esc(lastActive(st.latest))}` : ''}</span>
+          ${st && st.owed ? `<span class="cls-owed mc-owed">${st.owed} ${st.owed === 1 ? 'note' : 'notes'} to hand out</span>` : ''}
+        </button>
+        ${editing ? `<span class="mc-tools">
+          ${i > 0 ? `<button type="button" class="btn ghost small" data-mc-first="${esc(c)}" title="Make this the class the page opens on">Make first</button>` : '<span class="key-meta">Opens first</span>'}
+          <button type="button" class="btn ghost small" data-mc-remove="${esc(c)}" aria-label="Remove ${esc(classLabel(c))} from my classes">Remove</button>
+        </span>` : ''}
+      </div>`;
+    };
+    const addable = classes.filter(c => mine.indexOf(c) === -1);
+    const myBox = loading ? '' : `
+      <section class="panel my-cls">
+        <div class="my-cls-head">
+          <h3>My classes</h3>
+          ${mine.length ? `<button class="linkish" id="mc-edit" type="button">${editing ? 'Done' : 'Edit'}</button>` : ''}
+        </div>
+        ${editing ? `<div class="toolbar mc-name-row">
+          <label for="mc-name" class="key-meta">Your name or teacher code</label>
+          <input type="text" id="mc-name" class="small-input" maxlength="40" value="${esc(state.nameDraft != null ? state.nameDraft : me.name)}" placeholder="e.g. Mr H" autocomplete="off">
+          <button class="btn small" id="mc-name-save" type="button">Save</button>
+        </div>` : ''}
+        <div class="mc-tiles">
+          ${mine.map(tile).join('')}
+          ${(editing || !mine.length) && addable.length ? `<label class="mc-add">
+            <span class="sr-only">Add a class</span>
+            <select id="mc-add"><option value="">+ Add a class</option>${addable.map(c => `<option value="${esc(c)}">${esc(classLabel(c))}</option>`).join('')}</select>
+          </label>` : ''}
+        </div>
+        ${!mine.length ? '<p class="key-meta">Add your classes and they sit here, one click away. The first one opens when you come back.</p>' : ''}
+        ${state.teacherMsg ? `<p class="key-meta mc-msg">${esc(state.teacherMsg)}</p>` : ''}
+      </section>`;
     const anyOpen = groups.some(g => prefs.open[g.cls]);
     app.innerHTML = `
       <div class="toolbar t-head">
         <div>
-          <h2 style="font-size:30px;font-weight:800">Teacher view</h2>
+          <h2 style="font-size:30px;font-weight:800">${me.name ? `Welcome back, ${esc(me.name)}` : 'Teacher view'}</h2>
           <p class="lede">Refreshes every 20 seconds. Open a class to see its results.</p>
         </div>
         <div class="toolbar">
@@ -1545,6 +1648,7 @@
         </div>
       </div>
       ${state.overviewError ? `<p class="signin-msg is-error">${esc(state.overviewError)}</p>` : ''}
+      ${myBox}
       ${loading ? `<div class="panel"><p class="empty">Loading class results...</p></div>` : `
       <div class="t-strip">
         <span><b>${groups.length}</b> ${groups.length === 1 ? 'class' : 'classes'}</span>
@@ -1650,11 +1754,26 @@
     on('close-detail', 'click', () => { state.teacherDetail = null; viewTeacher(); });
     on('key-set', 'change', (e) => { state.teacherSet = e.target.value; viewTeacher(); });
     on('toggle-key', 'click', () => { state.showKey = !state.showKey; viewTeacher(); });
-    on('t-class', 'change', (e) => {
-      state.teacherClass = e.target.value;
-      if (state.teacherClass) { prefs.open[state.teacherClass] = true; saveTPrefs(); }
+    on('t-class', 'change', (e) => { pickClass(e.target.value); viewTeacher(); });
+    // My classes: a tile picks its class (again to go back to everyone).
+    app.querySelectorAll('[data-mc]').forEach(b => b.addEventListener('click', () => {
+      pickClass(state.teacherClass === b.dataset.mc ? '' : b.dataset.mc);
       viewTeacher();
-    });
+    }));
+    const setMine = (list) => { state.teacher = Object.assign({ name: '' }, state.teacher, { classes: list }); saveTeacher(); viewTeacher(); };
+    on('mc-edit', 'click', () => { state.myEdit = !state.myEdit; state.nameDraft = null; viewTeacher(); });
+    on('mc-add', 'change', (e) => { if (e.target.value) setMine(mine.concat([e.target.value])); });
+    app.querySelectorAll('[data-mc-remove]').forEach(b => b.addEventListener('click', () => setMine(mine.filter(c => c !== b.dataset.mcRemove))));
+    app.querySelectorAll('[data-mc-first]').forEach(b => b.addEventListener('click', () => setMine([b.dataset.mcFirst].concat(mine.filter(c => c !== b.dataset.mcFirst)))));
+    on('mc-name', 'input', (e) => { state.nameDraft = e.target.value; });
+    const saveName = () => {
+      const n = document.getElementById('mc-name');
+      state.teacher = Object.assign({ classes: [] }, state.teacher, { name: (n ? n.value : '').trim().slice(0, 40) });
+      state.nameDraft = null;
+      saveTeacher(); viewTeacher();
+    };
+    on('mc-name-save', 'click', saveName);
+    on('mc-name', 'keydown', (e) => { if (e.key === 'Enter') saveName(); });
     on('t-year', 'change', (e) => { state.teacherYear = Number(e.target.value); state.teacherSet = null; state.teacherDetail = null; viewTeacher(); });
     on('owed-only', 'change', (e) => { state.owedOnly = e.target.checked; viewTeacher(); });
     on('t-fold-all', 'click', () => {
@@ -1676,6 +1795,7 @@
     on('import', 'click', runImport);
     on('staff-out', 'click', () => {
       state.staff = false; state.staffKey = ''; store(LS_STAFF, null); renderWho();
+      state.teacher = null; state.teacherDefaulted = false; store(LS_TEACHER_ME, null);
       location.hash = '#home';
     });
     typeset(app);
@@ -1810,7 +1930,7 @@
       state.staff = ok;
       if (!ok) { state.staffKey = ''; store(LS_STAFF, null); }
       renderWho();
-      if (ok) loadOverview(); else if (location.hash === '#teacher') viewTeacher();
+      if (ok) { loadTeacher(); loadOverview(); } else if (location.hash === '#teacher') viewTeacher();
     });
   }
 })();
