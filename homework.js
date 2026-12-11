@@ -114,14 +114,15 @@
   }
 
   // Back to the plain greeting, with an optional pill above it. The full
-  // "Your homework" list below comes back too (the takeover hides it).
-  function plainHero(pillHtml) {
+  // "Your homework" list below comes back too (the takeover hides it),
+  // unless the homework was only hidden for now: then the "!" is all of it.
+  function plainHero(pillHtml, keepListHidden) {
     var copy = document.querySelector(".hero-copy:not(.hero-hw)");
     var hw = el("hero-hw");
     if (hw) { hw.hidden = true; hw.innerHTML = ""; }
     if (copy) copy.hidden = false;
     var panel = el("homework-panel");
-    if (panel && panel.innerHTML) panel.hidden = false;
+    if (panel && panel.innerHTML) panel.hidden = !!keepListHidden;
     var old = el("hero-hw-pill");
     if (old) old.remove();
     if (copy && pillHtml) copy.insertAdjacentHTML("afterbegin", pillHtml);
@@ -146,9 +147,8 @@
     var ids = open.map(function (s) { return s.hw.id; });
     var hidden = hiddenIds();
     if (ids.every(function (id) { return hidden.indexOf(id) !== -1; })) {
-      plainHero('<button type="button" class="hero-hw-pill" id="hero-hw-pill" title="Show your homework">' +
-        '<span class="hw-bang" aria-hidden="true">!</span>Homework · ' +
-        focus.done + "/" + focus.total + " done · <u>Show</u></button>");
+      plainHero('<button type="button" class="hero-hw-pill bang-only" id="hero-hw-pill" title="Show your homework" ' +
+        'aria-label="Show your homework (' + focus.done + " of " + focus.total + ' done)"><span class="hw-bang" aria-hidden="true">!</span></button>', true);
       el("hero-hw-pill").addEventListener("click", function () { setHidden(null); paintHero(student, sets); });
       return;
     }

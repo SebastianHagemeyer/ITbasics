@@ -2313,6 +2313,8 @@ h2.step-toggle {
   cursor: pointer;
 }
 .hero-hw-pill:hover { border-color: var(--muted); }
+.hero-hw-pill.bang-only { padding: 4px; }
+.hero-hw-pill.bang-only .hw-bang { width: 26px; height: 26px; font-size: 1rem; }
 .hero-hw-pill.done { padding-left: 14px; color: var(--success-text); cursor: pointer; }
 .hw-bang {
   display: inline-grid;
