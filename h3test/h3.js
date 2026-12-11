@@ -217,6 +217,9 @@
   }
 
   // ---------- helpers ----------
+  // Classes are stored with their year ("9MATE-27") so next year's 9MATE is a
+  // different class, but the year is noise on screen: show "9MATE".
+  const classLabel = (c) => String(c ?? '').replace(/-\d{2}$/, '');
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // Maths text: show a clean plain version first; swap in typeset maths once MathJax is ready.
   const plainMath = (t) => String(t ?? '')
@@ -968,7 +971,7 @@
         <div class="av-preview">
           ${avatarFor(me, 76)}
           <div class="av-preview-text">
-            <strong>${esc(me.first_name || me.code)}${me.class ? ` · ${esc(me.class)}` : ''}</strong>
+            <strong>${esc(me.first_name || me.code)}${me.class ? ` · ${esc(classLabel(me.class))}` : ''}</strong>
             <span>${me.icon && house ? esc(house.name) : 'No icon picked yet, so your initial shows instead.'}</span>
           </div>
           <span class="av-saved" id="av-saved" role="status"></span>
@@ -1141,7 +1144,7 @@
       <li class="lb-row${r.is_me ? ' is-me' : ''}${r.place <= 3 && r.correct > 0 ? ' top' + r.place : ''}">
         <span class="lb-place">${r.place}</span>
         <span class="lb-name"><span class="lb-pic">${avatarFor({ house: r.house, icon: r.icon, first_name: r.name }, 30)}</span><span class="lb-nm">${esc(r.name)}</span>${r.is_me ? '<span class="lb-you">You</span>' : ''}</span>
-        ${school ? `<span class="lb-class">${esc(r.class)}</span>` : ''}
+        ${school ? `<span class="lb-class">${esc(classLabel(r.class))}</span>` : ''}
         <span class="lb-count"><b>${r.correct}</b> right</span>
       </li>`;
 
@@ -1326,7 +1329,8 @@
   function tPrefs() {
     if (!state.tPrefs) {
       const saved = load(LS_TEACHER, true) || {};
-      state.tPrefs = { open: saved.open || {}, chapter: saved.chapter || {}, roster: !!saved.roster, bank: !!saved.bank };
+      state.tPrefs = { open: saved.open || {}, chapter: saved.chapter || {}, mode: saved.mode || {}, sort: saved.sort || {},
+        roster: !!saved.roster, bank: !!saved.bank };
     }
     return state.tPrefs;
   }
@@ -1376,6 +1380,28 @@
       </table></div></div>`;
   }
 
+  // A class as a leaderboard: questions right today and all time, everyone
+  // in it including those on 0. Same counting as the students' leaderboard
+  // (countCorrect), across every year, whatever year the page is set to.
+  function countTable(cls, list, sortBy) {
+    const midnight = new Date().setHours(0, 0, 0, 0), until = Date.now() + 600000;
+    const rows = list.map(r => ({ r, all: countCorrect(r.sets, 0, Infinity), today: countCorrect(r.sets, midnight, until) }));
+    const key = sortBy === 'today' ? 'today' : 'all', other = key === 'today' ? 'all' : 'today';
+    rows.sort((a, b) => b[key] - a[key] || b[other] - a[other] || byName(a.r, b.r));
+    rows.forEach((x, i) => { x.place = i && x[key] === rows[i - 1][key] ? rows[i - 1].place : i + 1; });
+    const total = (k) => rows.reduce((a, x) => a + x[k], 0);
+    const head = (k, label) => `<th class="num"><button class="th-link" type="button" data-cls-sort="${esc(cls)}" data-sort="${k}" aria-pressed="${key === k}" title="Sort by ${label.toLowerCase()}">${label}${key === k ? ' ↓' : ''}</button></th>`;
+    return `<div class="tbl-wrap"><table class="cls-tbl count-tbl">
+        <thead><tr><th class="num">#</th><th class="t-name">Student</th>${head('today', 'Today')}${head('all', 'All time')}</tr></thead>
+        <tbody>${rows.map(x => `<tr class="${x[key] ? '' : 'is-zero'}">
+          <td class="num"><span class="lb-place${x[key] && x.place <= 3 ? ' top' + x.place : ''}">${x.place}</span></td>
+          <td class="t-name"><span class="t-pic">${avatarFor(x.r, 22)}</span>${esc(fullName(x.r))} <span class="key-meta mono">${esc(x.r.code)}</span></td>
+          <td class="num">${x.today}</td><td class="num"><b>${x.all}</b></td></tr>`).join('')}</tbody>
+        <tfoot><tr><td></td><td class="t-name">Class total</td><td class="num">${total('today')}</td><td class="num"><b>${total('all')}</b></td></tr></tfoot>
+      </table></div>
+      <p class="key-meta">Questions answered right, all years.</p>`;
+  }
+
   // One class: a summary line that is always shown, and (only when open) a
   // single table of notes and scores. ctx carries the year's chapters etc.
   function classCard(g, ctx) {
@@ -1396,7 +1422,14 @@
     const owedChip = owedNotes ? `<span class="cls-owed">${owedNotes} ${owedNotes === 1 ? 'note' : 'notes'} to hand out</span>` : '';
 
     let body = '';
-    if (open) {
+    const counting = prefs.mode[cls] === 'count';
+    const modeSeg = `<div class="lb-seg cls-mode" role="group" aria-label="View">
+        <button type="button" data-cls-mode="${esc(cls)}" data-mode="chapter" aria-pressed="${!counting}">By chapter</button>
+        <button type="button" data-cls-mode="${esc(cls)}" data-mode="count" aria-pressed="${counting}">Question count</button>
+      </div>`;
+    if (open && counting) {
+      body = `<div class="cls-body">${modeSeg}${countTable(cls, list, prefs.sort[cls] === 'today' ? 'today' : 'all')}</div>`;
+    } else if (open) {
       const pills = `<div class="chap-pills" role="group" aria-label="Show scores for">
         <button type="button" data-cls-chap="${esc(cls)}" data-chap="" aria-pressed="${!chapter}">Overview</button>
         ${ctx.chapters.map(c => `<button type="button" data-cls-chap="${esc(cls)}" data-chap="${esc(c.num)}" aria-pressed="${chapter === c}" title="${esc(c.name)}">Ch ${esc(c.num)}</button>`).join('')}
@@ -1428,6 +1461,7 @@
       if (d && list.some(r => r.code === d.stu) && setById[d.setId]) detail = detailPanel(list.find(r => r.code === d.stu), setById[d.setId]);
 
       body = `<div class="cls-body">
+        ${modeSeg}
         ${pills}
         <div class="tbl-wrap" data-scroll="${esc(cls)}"><table class="cls-tbl">
           <thead><tr><th class="t-name">Student</th><th title="Sub-chapters done, out of ${ctx.total}">Done /${ctx.total}</th><th title="Green notes earned / handed out">Notes</th><th>Last active</th>${scoreHead}</tr></thead>
@@ -1439,7 +1473,7 @@
     }
 
     return `<details class="cls-card" data-fold="cls" data-cls="${esc(cls)}" ${open ? 'open' : ''}>
-      <summary><span class="cls-name">${esc(cls)}</span><span class="cls-meta">${meta}</span>${owedChip}</summary>
+      <summary><span class="cls-name" title="${esc(cls)}">${esc(classLabel(cls))}</span><span class="cls-meta">${meta}</span>${owedChip}</summary>
       ${body}
     </details>`;
   }
@@ -1504,7 +1538,7 @@
           ${YEARS.length > 1 ? `<label for="t-year" class="key-meta">Year</label>
           <select id="t-year">${YEARS.map(y => `<option value="${y}" ${y === year ? 'selected' : ''}>Year ${y}</option>`).join('')}</select>` : ''}
           <label for="t-class" class="key-meta">Class</label>
-          <select id="t-class"><option value="">All classes</option>${classes.map(c => `<option ${c === state.teacherClass ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+          <select id="t-class"><option value="">All classes</option>${classes.map(c => `<option value="${esc(c)}" ${c === state.teacherClass ? 'selected' : ''}>${esc(classLabel(c))}</option>`).join('')}</select>
           <label for="t-search" class="sr-only">Find a student</label>
           <input type="search" id="t-search" class="small-input t-search" placeholder="Find a student" value="${esc(state.teacherSearch || '')}" autocomplete="off">
           <button class="btn ghost" id="t-refresh" type="button">Refresh</button>
@@ -1537,8 +1571,8 @@
         <div id="paste-preview"></div>
         ${all.length ? `<details class="how" style="margin-top:14px" ${q ? 'open' : ''}><summary>Everyone on H3 (${all.length})${q ? `, ${rosterGroups.reduce((a, g) => a + g.list.length, 0)} matching` : ''}</summary>
           <div class="tbl-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Class</th><th></th></tr></thead><tbody>
-          ${rosterGroups.map(g => `<tr class="roster-class"><th colspan="4">${esc(g.cls)} <span class="key-meta">(${g.list.length})</span></th></tr>` +
-            g.list.map(r => `<tr><td class="mono">${esc(r.code)}</td><td>${esc(fullName(r))}</td><td>${esc(r.class)}</td><td><button class="btn ghost small" data-remove="${esc(r.code)}" type="button">Remove</button></td></tr>`).join('')).join('')}
+          ${rosterGroups.map(g => `<tr class="roster-class"><th colspan="4" title="${esc(g.cls)}">${esc(classLabel(g.cls))} <span class="key-meta">(${g.list.length})</span></th></tr>` +
+            g.list.map(r => `<tr><td class="mono">${esc(r.code)}</td><td>${esc(fullName(r))}</td><td title="${esc(r.class)}">${esc(classLabel(r.class))}</td><td><button class="btn ghost small" data-remove="${esc(r.code)}" type="button">Remove</button></td></tr>`).join('')).join('')}
           </tbody></table></div></details>` : ''}
       </details>
       <details class="panel fold" data-fold="bank" ${prefs.bank ? 'open' : ''}>
@@ -1587,6 +1621,17 @@
       if (d.open) prefs.open[cls] = true; else delete prefs.open[cls];
       saveTPrefs();
       if (d.open) viewTeacher();
+    }));
+    app.querySelectorAll('[data-cls-mode]').forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.mode === 'count') prefs.mode[b.dataset.clsMode] = 'count'; else delete prefs.mode[b.dataset.clsMode];
+      saveTPrefs();
+      state.teacherDetail = null;
+      viewTeacher();
+    }));
+    app.querySelectorAll('[data-cls-sort]').forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.sort === 'today') prefs.sort[b.dataset.clsSort] = 'today'; else delete prefs.sort[b.dataset.clsSort];
+      saveTPrefs();
+      viewTeacher();
     }));
     app.querySelectorAll('[data-cls-chap]').forEach(b => b.addEventListener('click', () => {
       const key = year + '|' + b.dataset.clsChap;

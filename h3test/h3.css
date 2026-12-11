@@ -666,6 +666,7 @@ tr.roster-class th { padding-top: 16px; color: var(--ink); font-size: 14px; }
 /* ---------- icons: header chip, trophy, My icon page ---------- */
 .avatar-svg { display: block; flex: none; }
 .nav-icon { display: inline-flex; align-items: center; padding: 6px 10px; }
+.nav-icon[hidden] { display: none; }
 .nav-icon svg { display: block; }
 .who-me { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; padding: 3px 8px 3px 3px; border-radius: 999px; }
 .who-me:hover { background: var(--accent-soft); }
@@ -698,3 +699,14 @@ tr.roster-class th { padding-top: 16px; color: var(--ink); font-size: 14px; }
 .av-lock { position: absolute; top: 6px; right: 6px; display: inline-flex; align-items: center; gap: 2px; padding: 2px 6px; border-radius: 999px; background: var(--note-soft); color: var(--note); font-size: 11px; font-weight: 800; }
 .av-lock .gn-icon { width: 12px; height: 12px; }
 @media (prefers-reduced-motion: reduce) { .av-choice:hover { transform: none; } .av-saved.show { animation: none; } }
+
+/* Teacher class card: By chapter | Question count */
+.cls-mode { margin-bottom: 4px; }
+.cls-mode button { font-size: 13px; padding: 7px 13px; }
+.tbl-wrap table.count-tbl { width: auto; min-width: min(620px, 100%); }
+.count-tbl .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 22px; }
+.count-tbl td.num:first-child, .count-tbl th.num:first-child { text-align: center; }
+.count-tbl .lb-place { width: 1.9em; height: 1.9em; font-size: 13px; }
+.count-tbl tr.is-zero td { color: var(--muted); }
+.count-tbl tfoot td { border-top: 2px solid var(--line); font-weight: 700; }
+.count-tbl .th-link[aria-pressed="true"] { color: var(--ink); }
