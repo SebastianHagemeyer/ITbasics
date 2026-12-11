@@ -1158,8 +1158,7 @@
         ${list.map(row).join('')}
         ${me && outside(me) ? `<li class="lb-gap" aria-hidden="true">...</li>${row(me)}` : ''}
       </ol>
-      ${zeros ? `<p class="key-meta lb-foot">${zeros} more in your class on 0${when}.</p>` : ''}
-      ${school ? `<p class="key-meta lb-foot">The top 10 in the school${when}, plus you.</p>` : ''}`;
+      ${zeros ? `<p class="key-meta lb-foot">${zeros} more in your class on 0${when}.</p>` : ''}`;
   }
 
   // ---------- the teacher's own settings ----------
