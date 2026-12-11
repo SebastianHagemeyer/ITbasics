@@ -653,7 +653,6 @@ tr.roster-class th { padding-top: 16px; color: var(--ink); font-size: 14px; }
 .lb-count { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; }
 .lb-count b { color: var(--ink); font-size: 17px; }
 .lb-gap { padding: 2px; text-align: center; color: var(--muted); border-top: 1px solid var(--line); letter-spacing: 3px; }
-.lb-foot { margin: 10px 0 0; }
 .lb-empty { padding: 18px; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted); text-align: center; }
 @media (max-width: 520px) {
   .lb-seg { flex: 1 1 100%; }
@@ -729,3 +728,8 @@ tr.roster-class th { padding-top: 16px; color: var(--ink); font-size: 14px; }
 .mc-add select:hover { border-color: var(--muted); color: var(--ink); }
 .mc-msg { margin: 10px 0 0; }
 @media (prefers-reduced-motion: reduce) { .mc-tile:hover { transform: none; } }
+
+/* On 0: still listed, greyed out, so the class is all there */
+.lb-row.is-idle .lb-pic, .lb-row.is-idle .lb-nm { opacity: .45; }
+.lb-row.is-idle .lb-place { background: transparent; color: var(--muted); }
+.lb-row.is-idle .lb-count, .lb-row.is-idle .lb-count b { color: var(--muted); font-weight: 400; }

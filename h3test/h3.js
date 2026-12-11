@@ -1135,30 +1135,28 @@
     const school = p.scope === 'school', today = p.period === 'today';
     const when = today ? ' today' : '';
     const me = rows.find(r => r.is_me);
-    // You always see your own place. On 0 (or outside the school's top 10)
-    // you sit under the list rather than in it.
-    const outside = (r) => r.is_me && (r.correct === 0 || (school && r.place > 10));
-    const list = rows.filter(r => r.correct > 0 && !outside(r));
-    const zeros = school ? 0 : rows.filter(r => r.correct === 0 && !r.is_me).length;
+    // My class lists everyone: anyone on 0 sits at the bottom, greyed out.
+    // Whole school is the top 10, then you under a gap if you're not in it.
+    const outside = (r) => school && r.is_me && (r.correct === 0 || r.place > 10);
+    const list = rows.filter(r => (school ? r.correct > 0 : true) && !outside(r));
 
     const row = (r) => `
-      <li class="lb-row${r.is_me ? ' is-me' : ''}${r.place <= 3 && r.correct > 0 ? ' top' + r.place : ''}">
-        <span class="lb-place">${r.place}</span>
+      <li class="lb-row${r.is_me ? ' is-me' : ''}${r.correct ? '' : ' is-idle'}${r.place <= 3 && r.correct > 0 ? ' top' + r.place : ''}">
+        <span class="lb-place">${r.correct ? r.place : '-'}</span>
         <span class="lb-name"><span class="lb-pic">${avatarFor({ house: r.house, icon: r.icon, first_name: r.name }, 30)}</span><span class="lb-nm">${esc(r.name)}</span>${r.is_me ? '<span class="lb-you">You</span>' : ''}</span>
         ${school ? `<span class="lb-class">${esc(classLabel(r.class))}</span>` : ''}
         <span class="lb-count"><b>${r.correct}</b> right</span>
       </li>`;
 
     if (!list.length) {
-      el.innerHTML = `<p class="lb-empty">Nobody ${school ? 'in the school' : 'in your class'} has a question right${when} yet. It could be you!</p>`;
+      el.innerHTML = `<p class="lb-empty">Nobody in the school has a question right${when} yet. It could be you!</p>`;
       return;
     }
     el.innerHTML = `
       <ol class="lb-list${school ? '' : ' no-class'}">
         ${list.map(row).join('')}
         ${me && outside(me) ? `<li class="lb-gap" aria-hidden="true">...</li>${row(me)}` : ''}
-      </ol>
-      ${zeros ? `<p class="key-meta lb-foot">${zeros} more in your class on 0${when}.</p>` : ''}`;
+      </ol>`;
   }
 
   // ---------- the teacher's own settings ----------
